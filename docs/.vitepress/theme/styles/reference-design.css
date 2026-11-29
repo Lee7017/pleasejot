@@ -1296,3 +1296,52 @@ body,
 @media (min-width: 1650px) {
   .VPDoc:not(.has-sidebar) .content-container { max-width: 1000px; }
 }
+
+
+/* The horizontal feature rail follows its own content width on narrow screens;
+   do not size cards from 100vw because VitePress reserves a stable scrollbar. */
+@media (max-width: 680px) {
+  .pj-home-feature { flex-basis: 100%; }
+}
+
+/* Preserve VitePress outline marker geometry: the inner content padding is
+   used when it calculates the active heading position. */
+.VPDocAsideOutline.has-outline {
+  padding: 18px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.VPDocAsideOutline .content {
+  padding: 0 0 0 16px !important;
+  border: 0 !important;
+  border-left: 1px solid var(--pj-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+/* Match the mobile documentation navigation surfaces in dark mode. */
+.dark {
+  --vp-sidebar-bg-color: var(--pj-surface);
+}
+
+/* The mobile navigation screen is full-width, so its edges remain flush. */
+.VPNavScreen { border-radius: 0 !important; }
+
+/* Keep the invitation form's original compact measure and control geometry. */
+.invite-page .page-intro { max-width: 560px; }
+.invite-panel { max-width: 560px; }
+.invite-page .page-intro h1 { font-size: 32px; }
+.invite-page .invite-panel .xs-button,
+.invite-page .xs-button {
+  min-height: 46px;
+  border-radius: 12px !important;
+}
+@media (max-width: 680px) {
+  .invite-page .page-intro h1 { font-size: 24px !important; }
+  .invite-page .xs-button {
+    min-height: 44px !important;
+    border-radius: 10px !important;
+  }
+}
