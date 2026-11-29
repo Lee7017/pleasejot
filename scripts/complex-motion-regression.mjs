@@ -94,13 +94,13 @@ try {
           animations: 'disabled'
         })
 
+        await page.emulateMedia({ reducedMotion: 'reduce' })
         if (width < 1280) {
           await page.locator('.pj-home-rail-controls button[aria-label="下一项"]').click()
           const moved = await page.locator('.pj-home-feature-rail').evaluate(el => el.scrollLeft)
           assert(moved > 0, 'feature rail arrow does not move to the next card')
         }
 
-        await page.emulateMedia({ reducedMotion: 'reduce' })
         const transition = await page.locator('.pj-home-feature').first().evaluate(el =>
           getComputedStyle(el).transitionDuration.split(',')[0].trim()
         )
