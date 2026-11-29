@@ -29,7 +29,7 @@ try {
           const feature = document.querySelector('.pj-home-feature')
           const rail = document.querySelector('.pj-home-feature-rail')
           return {
-            title: title?.textContent?.replace(/\\s/g, ''),
+            title: title?.textContent?.replace(/\s/g, ''),
             sections: sections.length,
             visibleSections: sections.every(el => {
               const css = getComputedStyle(el)
