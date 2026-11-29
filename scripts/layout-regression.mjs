@@ -33,7 +33,7 @@ try {
     page.on('pageerror', error => errors.push(error.message))
     const original = await page.goto(new URL(routes[0].path, origin).href, { waitUntil: 'networkidle', timeout: 45000 })
     if (!original?.ok()) failures.push(width + ': home HTTP ' + original?.status())
-    let baseline = null
+    const navBaselines = new Map()
     for (const route of routes) {
       if (route.slug !== 'home') {
         const target = new URL(route.path, origin)
@@ -90,7 +90,9 @@ try {
         failures.push(width + '/about: unsided document still too narrow ' + JSON.stringify(measure.card))
       }
       if (!mobile && measure.nav.length) {
-        if (!baseline) baseline = measure.nav
+        const layoutKey = measure.hasSidebar ? 'with-sidebar' : 'without-sidebar'
+        const baseline = navBaselines.get(layoutKey)
+        if (!baseline) navBaselines.set(layoutKey, measure.nav)
         else for (let index = 0; index < baseline.length; index++) {
           const a = baseline[index], b = measure.nav[index]
           if (!b || a.label !== b.label || Math.abs(a.x - b.x) > 1.5 ||
