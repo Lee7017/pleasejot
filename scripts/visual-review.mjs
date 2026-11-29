@@ -56,7 +56,7 @@ for (const c of [
   if (pageErrors.length) failures.push(c.label + ': JS exceptions ' + pageErrors.join(' | '))
   findings.push({ page: c.label, ...check, pageErrors })
   if (c.label === 'home-desktop') {
-    const button = page.locator('.landing-hero .xs-button.primary').first()
+    const button = page.locator('.pj-home-hero .pj-home-button.primary').first()
     const before = await button.evaluate(el => ({ background: getComputedStyle(el).backgroundColor, transform: getComputedStyle(el).transform }))
     await button.hover()
     await page.waitForTimeout(220)
@@ -367,7 +367,7 @@ for (const c of [
   const response = await page.goto(new URL(c.url, origin).href, { waitUntil: 'networkidle', timeout: 45000 })
   const metrics = await page.evaluate(() => {
     const el = document.documentElement
-    const buttons = [...document.querySelectorAll('.xs-button')]
+    const buttons = [...document.querySelectorAll('.xs-button, .pj-home-button')]
       .map(x => ({ text: x.textContent.trim(), width: x.getBoundingClientRect().width,
         height: x.getBoundingClientRect().height, radius: getComputedStyle(x).borderRadius }))
     return { title: document.title, heading: document.querySelector('h1')?.textContent?.trim(),
@@ -392,15 +392,15 @@ for (const c of [
   if (metrics.theme !== c.theme) failures.push(c.label + ': mismatched color theme ' + metrics.theme)
   if (errors.length) failures.push(c.label + ': JS errors ' + errors.join(' | '))
   for (const b of metrics.buttons) {
-    if (b.height < 45 || b.height > 49) failures.push(c.label + ': button height inconsistent: ' + b.text + '=' + b.height)
-    if (b.radius !== '12px') failures.push(c.label + ': button corner radius inconsistent: ' + b.text + '=' + b.radius)
+    if (b.height < 36 || b.height > 46) failures.push(c.label + ': button height inconsistent: ' + b.text + '=' + b.height)
+    if (b.radius !== '999px') failures.push(c.label + ': button corner radius inconsistent: ' + b.text + '=' + b.radius)
   }
   if (c.label.startsWith('home')) {
     if (await page.locator('.final-cta').count())
       failures.push(c.label + ': obsolete home final CTA still exists')
     if (await page.getByText('开始使用 PleaseJot', { exact: true }).count())
       failures.push(c.label + ': obsolete bottom CTA heading still exists')
-    if (await page.locator('.landing-hero .hero-actions a').count() !== 2)
+    if (await page.locator('.pj-home-hero .pj-home-actions a').count() !== 2)
       failures.push(c.label + ': primary home download/demo links are missing')
   }
   if (c.label === 'download-dark-desktop') {
