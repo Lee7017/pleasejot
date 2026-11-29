@@ -20,6 +20,7 @@ import './styles/apple-color-usage.css'
 import './styles/page-design.css'
 import './styles/product-pages.css'
 import './styles/row-layout.css'
+import './styles/reference-design.css'
 
 export default {
   extends: DefaultTheme,
