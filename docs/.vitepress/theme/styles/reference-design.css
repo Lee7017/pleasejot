@@ -1268,3 +1268,26 @@ body,
   background: transparent !important;
   box-shadow: none !important;
 }
+
+
+/* Show the complete feature set at desktop widths; keep the rail scrollable
+   only when the viewport cannot comfortably fit all cards. */
+@media (min-width: 1280px) {
+  .pj-home-feature { flex-basis: calc((100% - 32px) / 3); }
+  .pj-home-rail-controls { display: none; }
+}
+@media (min-width: 681px) and (max-width: 1279px) {
+  .pj-home-feature { flex-basis: calc((100% - 16px) / 2); }
+}
+
+/* Keep the immersive questionnaire title at its intended compact mobile size.
+   The page-level heading rule above is more specific than the component style. */
+@media (max-width: 767px), (pointer: coarse) and (max-width: 1023px) {
+  .feedback-page .feedback-intro h1 {
+    margin: 0 !important;
+    font-size: 16px !important;
+    font-weight: 720 !important;
+    letter-spacing: -.025em !important;
+    line-height: 1.4 !important;
+  }
+}
