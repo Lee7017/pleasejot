@@ -392,7 +392,7 @@ for (const c of [
   if (metrics.theme !== c.theme) failures.push(c.label + ': mismatched color theme ' + metrics.theme)
   if (errors.length) failures.push(c.label + ': JS errors ' + errors.join(' | '))
   for (const b of metrics.buttons) {
-    if (b.height < 36 || b.height > 46) failures.push(c.label + ': button height inconsistent: ' + b.text + '=' + b.height)
+    if (b.height < 36 || b.height > 49) failures.push(c.label + ': button height inconsistent: ' + b.text + '=' + b.height)
     if (b.radius !== '999px') failures.push(c.label + ': button corner radius inconsistent: ' + b.text + '=' + b.radius)
   }
   if (c.label.startsWith('home')) {

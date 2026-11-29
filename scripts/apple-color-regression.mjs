@@ -49,7 +49,7 @@ try {
           body: getComputedStyle(document.body).backgroundColor,
           ink: getComputedStyle(document.querySelector('.pj-home h1')).color,
           features: [...document.querySelectorAll('.pj-home-feature')].map(style),
-          contentRows: [...document.querySelectorAll('.pj-home-content-row')].map(style),
+          contentRows: [...document.querySelectorAll('.pj-preview-content')].map(style),
           platformRows: [...document.querySelectorAll('.pj-home-platform-item')].map(style),
           platformCount: document.querySelectorAll('.pj-home-platform-item').length,
           carouselCount: document.querySelectorAll('.pj-carousel, .pj-carousel-card').length
@@ -57,18 +57,17 @@ try {
       })
       assert(response?.ok(), 'home HTTP ' + response?.status())
       assert(layout.features.length === 3, 'three product feature cards missing')
-      const expectedCardBackground = scheme === 'dark' ? 'rgb(32, 33, 36)' : 'rgb(242, 243, 245)'
+      const expectedCardBackground = scheme === 'dark' ? 'rgb(32, 33, 36)' : 'rgb(240, 241, 242)'
       assert(layout.features.every(item =>
         item.background === expectedCardBackground && item.radius === '16px' && item.shadow === 'none'
       ), 'feature cards do not use the intended neutral surface ' + JSON.stringify(layout.features))
       assert(layout.contentRows.length === 3 && layout.contentRows.every(item =>
-        item.background === 'rgba(0, 0, 0, 0)' && item.radius === '0px' &&
-        item.shadow === 'none' && item.borderBottomWidth === '1px'
-      ), 'content list rows should stay flat with separators ' + JSON.stringify(layout.contentRows))
+        item.background === (scheme === 'dark' ? 'rgb(52, 53, 56)' : 'rgb(243, 243, 243)')
+      ), 'attachment illustration surfaces incorrect')
       assert(layout.platformRows.length === 5 && layout.platformRows.every(item =>
-        item.background === 'rgba(0, 0, 0, 0)' && item.radius === '0px' &&
-        item.shadow === 'none' && item.borderBottomWidth === '1px'
-      ), 'platform rows should stay flat with separators ' + JSON.stringify(layout.platformRows))
+        item.background === (scheme === 'dark' ? 'rgb(32, 33, 36)' : 'rgb(242, 242, 242)') &&
+        item.radius === '12px' && item.shadow === 'none'
+      ), 'platform tiles must match neutral reference surfaces')
       assert(layout.platformCount === 5 && layout.carouselCount === 0,
         'five-platform list should not become a carousel ' + JSON.stringify(layout))
       assert(layout.body === (scheme === 'dark' ? 'rgb(17, 18, 20)' : 'rgb(255, 255, 255)'),
@@ -81,13 +80,14 @@ try {
       }))
       assert(accents.primary === (scheme === 'dark' ? 'rgb(245, 245, 247)' : 'rgb(28, 28, 30)'),
         'primary action should remain monochrome ' + JSON.stringify(accents))
-      assert(accents.link === (scheme === 'dark' ? 'rgb(92, 184, 255)' : 'rgb(0, 122, 255)'),
-        'links should use the blue accent ' + JSON.stringify(accents))
+      assert(accents.link === (scheme === 'dark' ? 'rgba(235, 235, 245, 0.68)' : 'rgba(28, 28, 30, 0.64)'),
+        'homepage reference link should remain neutral ' + JSON.stringify(accents))
 
       await capture(width + '-' + scheme + '-home')
-      for (const [index, element] of (await page.locator('.pj-home-feature').all()).entries()) {
-        await element.scrollIntoViewIfNeeded()
+      await page.locator('.pj-home-feature-rail').scrollIntoViewIfNeeded()
+      for (let index = 0; index < 3; index++) {
         await capture(width + '-' + scheme + '-feature-' + index)
+        await page.locator('button[aria-label="下一项"]').click()
       }
       await page.locator('.pj-home-platform').scrollIntoViewIfNeeded()
       await capture(width + '-' + scheme + '-platforms')

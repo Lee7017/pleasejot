@@ -44,71 +44,61 @@ try {
       await page.locator('.pj-home h1').waitFor({ state: 'visible' })
 
       const home = await page.evaluate(() => {
-        const rect = element => {
-          const value = element?.getBoundingClientRect()
-          return value ? { x: value.x, y: value.y, width: value.width, right: value.right } : null
-        }
-        const style = element => element && getComputedStyle(element)
-        const featureRail = document.querySelector('.pj-home-feature-rail')
-        const featureHeading = document.querySelector('.pj-home-section-heading h2')
-        const more = document.querySelector('.pj-home-more')
-        const platforms = document.querySelector('.pj-home-platform')
+        const rect = el => { const r = el.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom} }
+        const q = s => document.querySelector(s)
+        const cards = [...document.querySelectorAll('.pj-home-feature')]
+        const platforms = [...document.querySelectorAll('.pj-home-platform-item')]
+        const rail = q('.pj-home-feature-rail')
         return {
-          title: document.querySelector('.pj-home h1')?.textContent?.replace(/\s+/g, ''),
-          background: style(document.body)?.backgroundColor,
-          textColor: style(document.querySelector('.pj-home h1'))?.color,
-          overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
-          features: document.querySelectorAll('.pj-home-feature').length,
-          platformItems: document.querySelectorAll('.pj-home-platform-item').length,
-          platformColumns: getComputedStyle(document.querySelector('.pj-home-platform-list')).gridTemplateColumns.split(' ').length,
-          featureControlsDisplay: getComputedStyle(document.querySelector('.pj-home-rail-controls')).display,
-          moreVisible: !!more && style(more).display !== 'none' && style(more).visibility !== 'hidden' && Number(style(more).opacity) > 0.95,
-          platformVisible: !!platforms && style(platforms).display !== 'none' && style(platforms).visibility !== 'hidden' && Number(style(platforms).opacity) > 0.95,
-          featureRail: featureRail ? {
-            width: featureRail.clientWidth,
-            scrollWidth: featureRail.scrollWidth,
-            card: rect(featureRail.querySelector('.pj-home-feature'))
-          } : null,
-          featureHeading: featureHeading?.textContent?.trim(),
-          fakePreview: !!document.querySelector('.preview-browser, .preview-workspace'),
-          motionHidden: document.querySelectorAll('.pj-home [style*="opacity: 0"]').length,
-          navLinks: [...document.querySelectorAll('.VPNavBarMenuLink')].map(link => link.textContent?.trim()),
-          h1Opacity: style(document.querySelector('.pj-home h1'))?.opacity
+          title: q('.pj-home h1').textContent.replace(/\s+/g,''),
+          background: getComputedStyle(document.body).backgroundColor,
+          overflow: Math.max(0,document.documentElement.scrollWidth-innerWidth),
+          rail: rect(rail), cards: cards.map(rect),
+          controls: rect(q('.pj-home-rail-controls')),
+          pill: rect(q('.pj-home-install')),
+          pillText: q('.pj-home-install').textContent.trim(),
+          subtitle: q('.pj-home-lead').textContent.trim(),
+          platformText: platforms.map(x=>x.textContent.trim()),
+          platforms: platforms.map(rect),
+          cta: rect(q('.pj-home-cta')),
+          footer: rect(q('.pj-home-footer-links')),
+          previewLabels: [...document.querySelectorAll('.pj-feature-preview small')].map(x=>x.textContent.trim()),
+          h1Opacity: getComputedStyle(q('.pj-home h1')).opacity,
+          primaryLink: q('.pj-home-actions .primary').getAttribute('href'),
+          demoLink: q('.pj-home-install a').getAttribute('href'),
+          headerInvite: q('.pj-header-invite')?.getAttribute('href'),
+          footerLinks: [...q('.pj-home-footer-links').querySelectorAll('a')].length
         }
       })
+      assert(home.title.includes('让每份记录，成为自己的资产'), 'homepage title missing')
+      assert(home.subtitle === '本地优先的 Markdown 笔记与资料管理工具', 'reference subtitle missing')
+      assert(home.background === (variant.scheme === 'dark' ? 'rgb(17, 18, 20)' : 'rgb(255, 255, 255)'), 'wrong theme background')
+      assert(home.overflow <= 2, 'horizontal page overflow ' + home.overflow)
+      assert(home.cards.length === 3 && home.previewLabels.length === 3 && home.previewLabels.every(x=>x==='功能示意'), 'three labelled illustrative feature cards required')
+      const cardWidth = Math.min(634,home.rail.w-32)
+      assert(Math.abs(home.cards[0].w-cardWidth)<=2 && Math.abs(home.cards[0].h-cardWidth*300/634)<=2, 'feature aspect ratio/width mismatch '+JSON.stringify(home.cards))
+      assert(Math.abs(home.cards[0].x-home.rail.x-(variant.width>=768?40:16))<=2, 'feature rail start inset mismatch')
+      assert(home.controls.w>0 && home.controls.h>=44 && home.controls.y>=home.rail.bottom, 'carousel controls missing beneath cards')
+      if (variant.width === 1440) assert(home.cards[1].right<=home.rail.right && home.cards[2].x<home.rail.right && home.cards[2].right>home.rail.right, 'desktop must show two cards and part of the next')
+      if (variant.width<768) assert(home.cards[1].x>=home.rail.right-1, 'phone should show one card')
+      assert(home.platforms.length===5 && ['Windows','Android','macOS','iOS','iPadOS'].every((x,i)=>home.platformText[i].startsWith(x)), 'platform list incomplete')
+      if(variant.width<768){
+        const [a,b,c,d,e]=home.platforms
+        assert(Math.abs(a.y-b.y)<1 && Math.abs(c.y-d.y)<1 && c.y>a.y && e.y>c.y && Math.abs(e.x+e.w/2-(a.x+d.right)/2)<2, 'mobile platform cards must use 2+2+1 centered layout')
+      } else assert(home.platforms.every(x=>Math.abs(x.y-home.platforms[0].y)<1), 'desktop platform cards must be in one row')
+      assert(home.pillText.includes('已开放下载') && home.primaryLink.endsWith('/download/') && home.demoLink.endsWith('/demo/'), 'installation/download/demo links missing')
+      assert(home.headerInvite?.endsWith('/invite/') && home.footerLinks===10, 'header invite or footer links missing')
+      assert(home.cta.y>home.platforms[4].bottom && home.footer.y>home.cta.bottom, 'lower sections out of order')
+      assert(home.h1Opacity==='1', 'title is not visible')
 
-      assert(home.title?.includes('让每份记录，成为自己的资产'), 'homepage title missing')
-      assert(home.background === (variant.scheme === 'dark' ? 'rgb(17, 18, 20)' : 'rgb(255, 255, 255)'),
-        'wrong page background ' + home.background)
-      assert(home.overflow <= 2, 'horizontal overflow ' + home.overflow)
-      assert(home.features === 3, 'feature rail should contain three real product features')
-      assert(home.platformItems === 5, 'platform strip should list Windows, macOS, Android, iOS and iPadOS')
-      const expectedPlatformColumns = variant.width >= 1280 ? 5 : variant.width > 680 ? 3 : 1
-      assert(home.platformColumns === expectedPlatformColumns, 'unbalanced platform layout ' + home.platformColumns)
-      assert(home.moreVisible && home.platformVisible, 'a lower homepage section is hidden')
-      assert(!home.fakePreview, 'a hand-drawn fake application screenshot remains')
-      assert(home.h1Opacity === '1', 'homepage title is not visible')
-      if (variant.width >= 1280) {
-        assert(home.featureRail?.scrollWidth <= home.featureRail?.width + 2, 'desktop feature cards are clipped')
-        assert(home.featureControlsDisplay === 'none', 'desktop feature controls should be hidden when all cards fit')
-      } else {
-        assert(home.featureRail?.scrollWidth > home.featureRail?.width, 'tablet/mobile feature rail is not horizontally scrollable')
-      }
-
-      if (variant.width === 1440 || variant.width === 390) {
-        await page.screenshot({
-          path: path.join(output, variant.width + '-light-home.png'),
-          fullPage: true,
-          animations: 'disabled'
-        })
-      }
-
-      if (variant.width < 1280) {
-        await page.locator('.pj-home-rail-controls button[aria-label="下一项"]').click()
-        await page.waitForTimeout(80)
-        const scrollLeft = await page.locator('.pj-home-feature-rail').evaluate(element => element.scrollLeft)
-        assert(scrollLeft > 0, 'feature carousel next button did not move the rail')
-      }
+      if(variant.width===1440 || variant.width===390) await page.screenshot({path:path.join(output,variant.width+'-light-home.png'),fullPage:true,animations:'disabled'})
+      const first = page.locator('.pj-home-feature[data-slot="0"]')
+      const before = await first.getAttribute('aria-label')
+      await page.locator('.pj-home-rail-controls button[aria-label="下一项"]').click()
+      await page.waitForFunction(label=>document.querySelector('.pj-home-feature[data-slot="0"]')?.getAttribute('aria-label')!==label,before)
+      await page.locator('.pj-home-rail-controls button[aria-label="上一项"]').click()
+      await page.waitForFunction(label=>document.querySelector('.pj-home-feature[data-slot="0"]')?.getAttribute('aria-label')===label,before)
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=2), 'carousel movement caused overflow')
 
       // The mobile menu remains operable and does not introduce horizontal overflow.
       if (variant.width === 320 || variant.width === 390) {
