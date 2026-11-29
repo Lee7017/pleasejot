@@ -99,7 +99,7 @@ async function reviewVariant(v){
        check(metrics.headingOpacity==='1','heading obscured')
        check(metrics.nav,'missing VitePress navbar')
        check(metrics.overflow<=2,'horizontal overflow '+metrics.overflow)
-       check(metrics.body===(v.scheme==='dark'?'rgb(0, 0, 0)':'rgb(255, 255, 255)'),'unexpected base color '+metrics.body)
+       check(metrics.body===(v.scheme==='dark'?'rgb(17, 18, 20)':'rgb(255, 255, 255)'),'unexpected base color '+metrics.body)
        if(staticDocs(route))check(metrics.header,'document design header missing')
        if(route.file.startsWith('changelog/releases/'))check(metrics.headingCount===1,'duplicate H1')
        if(route.file==='guide/index.md')check(metrics.links===8,'guide entry cards missing')
