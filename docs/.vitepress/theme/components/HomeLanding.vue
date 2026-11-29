@@ -6,7 +6,14 @@ import { releasePlatforms } from '../data/releases'
 
 const rail = ref<HTMLElement | null>(null)
 const active = ref(0)
+const slots = ref([0, 1, 2])
+const moving = ref(false)
+const instant = ref(false)
 const reduced = ref(false)
+let frameA = 0
+let frameB = 0
+let finishTimer: ReturnType<typeof setTimeout> | undefined
+let intendedActive = 0
 let timer: ReturnType<typeof setTimeout> | undefined
 let preference: MediaQueryList | undefined
 let pointerInside = false
@@ -31,12 +38,37 @@ const aboutLinks = [
 function clearAuto() { if (timer !== undefined) clearTimeout(timer); timer = undefined }
 function scheduleAuto(delay = 3000) {
   clearAuto()
-  if (reduced.value || pointerInside || focusInside || document.hidden) return
+  if (reduced.value || moving.value || pointerInside || focusInside || document.hidden) return
   timer = setTimeout(() => move(1), delay)
 }
-function move(direction: -1 | 1) {
-  active.value = (active.value + direction + features.length) % features.length
+function finishMove() {
+  if (finishTimer !== undefined) clearTimeout(finishTimer)
+  cancelAnimationFrame(frameA)
+  cancelAnimationFrame(frameB)
+  active.value = intendedActive
+  instant.value = true
+  slots.value = features.map((_, i) => (i - active.value + features.length) % features.length)
+  moving.value = false
+  frameA = requestAnimationFrame(() => { instant.value = false })
   scheduleAuto()
+}
+function move(direction: -1 | 1) {
+  if (moving.value) return
+  clearAuto()
+  intendedActive = (active.value + direction + features.length) % features.length
+  if (reduced.value) { finishMove(); return }
+  moving.value = true
+  instant.value = true
+  // Reposition only the wrapping card outside the viewport, then move all
+  // cards in the same direction. The template uses 1800ms slot transitions.
+  slots.value = slots.value.map(slot => direction < 0 && slot === 2 ? -1 : slot)
+  frameA = requestAnimationFrame(() => {
+    frameB = requestAnimationFrame(() => {
+      instant.value = false
+      slots.value = slots.value.map(slot => slot - direction)
+      finishTimer = setTimeout(finishMove, 1800)
+    })
+  })
 }
 function onPointer(inside: boolean) { pointerInside = inside; if (inside) clearAuto(); else scheduleAuto() }
 function onFocusOut(e: FocusEvent) {
@@ -44,7 +76,7 @@ function onFocusOut(e: FocusEvent) {
     focusInside = false; scheduleAuto()
   }
 }
-function syncMotion() { reduced.value = !!preference?.matches; scheduleAuto(4000) }
+function syncMotion() { reduced.value = !!preference?.matches; if (reduced.value && moving.value) finishMove(); else scheduleAuto(4000) }
 function onVisibility() { scheduleAuto(4000) }
 onMounted(() => {
   preference = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -54,6 +86,9 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clearAuto()
+  if (finishTimer !== undefined) clearTimeout(finishTimer)
+  cancelAnimationFrame(frameA)
+  cancelAnimationFrame(frameB)
   preference?.removeEventListener('change', syncMotion)
   document.removeEventListener('visibilitychange', onVisibility)
 })
@@ -78,8 +113,8 @@ onBeforeUnmount(() => {
     </section>
 
     <section class="pj-home-features" aria-label="核心功能" aria-roledescription="轮播" @mouseenter="onPointer(true)" @mouseleave="onPointer(false)" @focusin="focusInside = true; clearAuto()" @focusout="onFocusOut">
-      <div ref="rail" class="pj-home-feature-rail" :class="{ 'is-reduced': reduced }">
-        <article v-for="(feature, i) in features" :key="feature.id" class="pj-home-feature" :data-slot="(i - active + features.length) % features.length" :style="{ '--slot': (i - active + features.length) % features.length }" :aria-label="feature.first" :inert="(i - active + features.length) % features.length === 2">
+      <div ref="rail" class="pj-home-feature-rail" :class="{ 'is-reduced': reduced }" :data-moving="moving" :data-active="active">
+        <article v-for="(feature, i) in features" :key="feature.id" class="pj-home-feature" :class="{ 'no-transition': instant }" :data-slot="slots[i]" :style="{ '--slot': slots[i] }" :aria-label="feature.first" :inert="slots[i] < 0 || slots[i] > 1">
           <div class="pj-feature-art">
             <div class="pj-home-feature-copy">
               <p class="pj-feature-label">{{ feature.label }}</p>
@@ -106,8 +141,8 @@ onBeforeUnmount(() => {
         </article>
       </div>
       <div class="pj-home-rail-controls" aria-label="功能介绍翻页">
-        <button type="button" aria-label="上一项" @click="move(-1)"><ArrowLeft :size="23" :stroke-width="1.6" /></button>
-        <button type="button" aria-label="下一项" @click="move(1)"><ArrowRight :size="23" :stroke-width="1.6" /></button>
+        <button type="button" aria-label="上一项" :disabled="moving" @click="move(-1)"><ArrowLeft :size="23" :stroke-width="1.6" /></button>
+        <button type="button" aria-label="下一项" :disabled="moving" @click="move(1)"><ArrowRight :size="23" :stroke-width="1.6" /></button>
       </div>
       <span class="pj-visually-hidden" aria-live="polite">当前功能：{{ features[active].first }}</span>
     </section>
