@@ -1,216 +1,178 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { withBase } from 'vitepress'
-import {
-  ArrowLeft, ArrowRight, BookOpen, Download, FileAudio, FileSpreadsheet,
-  FileText, FileType, FileVideo, FolderTree, Laptop, Monitor, Network,
-  PencilLine, Play, Presentation, Smartphone, Tablet
-} from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, FileAudio, FileText, Folder, Monitor, PencilLine, RefreshCw, Smartphone } from 'lucide-vue-next'
 import { releasePlatforms } from '../data/releases'
 
-const featureRail = ref<HTMLElement | null>(null)
-
+const rail = ref<HTMLElement | null>(null)
+const active = ref(0)
+const slots = ref([0, 1, 2])
+const moving = ref(false)
+const instant = ref(false)
+const reduced = ref(false)
+let frameA = 0
+let frameB = 0
+let finishTimer: ReturnType<typeof setTimeout> | undefined
+let intendedActive = 0
+let timer: ReturnType<typeof setTimeout> | undefined
+let preference: MediaQueryList | undefined
+let pointerInside = false
+let focusInside = false
 const features = [
-  {
-    number: '01',
-    label: '文件树管理',
-    title: '多篇笔记，按自己的方式归档。',
-    description: '用熟悉的文件夹和 Markdown 文件组织内容。目录清晰，资料始终由你掌握。',
-    href: '/guide/folders.html',
-    link: '了解文件树',
-    Icon: FolderTree
-  },
-  {
-    number: '02',
-    label: 'Super MarkDown',
-    title: '一篇笔记，不止一种内容。',
-    description: '在 Markdown 中加入手写画布、音频、视频，以及 Word、Excel、PPT、PDF 等附件。',
-    href: '/guide/attachments.html',
-    link: '了解多格式附件',
-    Icon: FileText
-  },
-  {
-    number: '03',
-    label: '局域网同步',
-    title: '设备之间，主动同步资料。',
-    description: '通过局域网连接自己的设备，按需要发起同步；文件保存在自己的设备中。',
-    href: '/guide/sync.html',
-    link: '了解局域网同步',
-    Icon: Network
-  }
+  { id: 'folders', label: '本地文件', first: '文件树管理', second: '多篇笔记，各有其位', link: '了解文件树', href: '/guide/folders.html' },
+  { id: 'attachments', label: 'Super MarkDown', first: '一篇笔记', second: '容纳更多内容', link: '了解多格式附件', href: '/guide/attachments.html' },
+  { id: 'sync', label: '自己的设备', first: '局域网同步', second: '按需连接，主动同步', link: '了解设备同步', href: '/guide/sync.html' }
 ]
-
-const platformIcons = {
-  monitor: Monitor,
-  smartphone: Smartphone,
-  laptop: Laptop,
-  tablet: Tablet
+const platforms = releasePlatforms.flatMap(p => p.name === 'iOS / iPadOS'
+  ? [{ ...p, name: 'iOS' }, { ...p, name: 'iPadOS' }] : [p])
+const availablePlatforms = releasePlatforms.filter(p => p.status === '已发布' && p.url).map(p => p.name).join('、')
+const links = [
+  { name: '下载', href: '/download/' }, { name: '使用文档', href: '/guide/' },
+  { name: '在线体验', href: '/demo/' }, { name: '更新日志', href: '/changelog/' }
+]
+const aboutLinks = [
+  { name: '关于', href: '/about/' }, { name: '用户反馈', href: '/feedback/' },
+  { name: '软件截图', href: '/screenshots/' }, { name: '开源致谢', href: '/acknowledgements/' },
+  { name: '第三方许可证', href: '/licenses/' }
+]
+function clearAuto() { if (timer !== undefined) clearTimeout(timer); timer = undefined }
+function scheduleAuto(delay = 3000) {
+  clearAuto()
+  if (reduced.value || moving.value || pointerInside || focusInside || document.hidden) return
+  timer = setTimeout(() => move(1), delay)
 }
-const platforms = releasePlatforms.flatMap(item => item.name === 'iOS / iPadOS'
-  ? [
-      { ...item, name: 'iOS', icon: 'smartphone' as const, Icon: Smartphone },
-      { ...item, name: 'iPadOS', icon: 'tablet' as const, Icon: Tablet }
-    ]
-  : [{ ...item, Icon: platformIcons[item.icon] }])
-const availablePlatforms = releasePlatforms
-  .filter(item => item.status === '已发布')
-  .map(item => item.name)
-  .join('、')
-
-function scrollFeatures(direction: -1 | 1) {
-  const rail = featureRail.value
-  const firstCard = rail?.querySelector<HTMLElement>('.pj-home-feature')
-  if (!rail || !firstCard) return
-  const gap = Number.parseFloat(getComputedStyle(rail).columnGap || '16') || 16
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  rail.scrollBy({
-    left: direction * (firstCard.getBoundingClientRect().width + gap),
-    behavior: reduceMotion ? 'auto' : 'smooth'
+function finishMove() {
+  if (finishTimer !== undefined) clearTimeout(finishTimer)
+  cancelAnimationFrame(frameA)
+  cancelAnimationFrame(frameB)
+  active.value = intendedActive
+  instant.value = true
+  slots.value = features.map((_, i) => (i - active.value + features.length) % features.length)
+  moving.value = false
+  frameA = requestAnimationFrame(() => { instant.value = false })
+  scheduleAuto()
+}
+function move(direction: -1 | 1) {
+  if (moving.value) return
+  clearAuto()
+  intendedActive = (active.value + direction + features.length) % features.length
+  if (reduced.value) { finishMove(); return }
+  moving.value = true
+  instant.value = true
+  // Reposition only the wrapping card outside the viewport, then move all
+  // cards in the same direction. The template uses 1800ms slot transitions.
+  slots.value = slots.value.map(slot => direction < 0 && slot === 2 ? -1 : slot)
+  frameA = requestAnimationFrame(() => {
+    frameB = requestAnimationFrame(() => {
+      instant.value = false
+      slots.value = slots.value.map(slot => slot - direction)
+      finishTimer = setTimeout(finishMove, 1800)
+    })
   })
 }
+function onPointer(inside: boolean) { pointerInside = inside; if (inside) clearAuto(); else scheduleAuto() }
+function onFocusOut(e: FocusEvent) {
+  if (!rail.value?.parentElement?.contains(e.relatedTarget as Node | null)) {
+    focusInside = false; scheduleAuto()
+  }
+}
+function syncMotion() { reduced.value = !!preference?.matches; if (reduced.value && moving.value) finishMove(); else scheduleAuto(4000) }
+function onVisibility() { scheduleAuto(4000) }
+onMounted(() => {
+  preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  preference.addEventListener('change', syncMotion)
+  document.addEventListener('visibilitychange', onVisibility)
+  syncMotion()
+})
+onBeforeUnmount(() => {
+  clearAuto()
+  if (finishTimer !== undefined) clearTimeout(finishTimer)
+  cancelAnimationFrame(frameA)
+  cancelAnimationFrame(frameB)
+  preference?.removeEventListener('change', syncMotion)
+  document.removeEventListener('visibilitychange', onVisibility)
+})
 </script>
 
 <template>
-  <main class="pj-home">
+  <main class="pj-home pj-reference-home">
     <section class="pj-home-hero">
       <div class="pj-home-hero-inner">
-        <p class="pj-home-kicker">PLEASEJOT <span>·</span> 本地优先的 Markdown 资料库</p>
-        <h1>让每份记录，<br class="pj-home-mobile-break" />成为自己的资产。</h1>
-        <p class="pj-home-lead">
-          用 Markdown 写作，用文件树整理，把手写、音视频与多格式附件放进同一篇笔记。
-        </p>
+        <h1 aria-label="让每份记录，成为自己的资产。">
+          <span class="pj-title-part" aria-hidden="true"><span v-for="(char, i) in Array.from('让每份记录，')" :key="i" class="pj-title-char" :style="{ '--delay': (i * 30 + 100) + 'ms' }">{{ char }}</span></span><br class="pj-home-mobile-break" /><span class="pj-title-part" aria-hidden="true"><span v-for="(char, i) in Array.from('成为自己的资产。')" :key="i" class="pj-title-char" :style="{ '--delay': (i * 30 + 350) + 'ms' }">{{ char }}</span></span>
+        </h1>
+        <p class="pj-home-lead">本地优先的 Markdown 笔记与资料管理工具</p>
         <div class="pj-home-actions">
-          <a class="pj-home-button primary" :href="withBase('/download/')">
-            <Download :size="17" stroke-width="1.8" /> 下载 PleaseJot
-          </a>
-          <a class="pj-home-button secondary" :href="withBase('/demo/')">
-            在线体验 <Play :size="15" stroke-width="1.8" />
-          </a>
+          <div class="pj-home-install">
+            <span>{{ availablePlatforms }} 已开放下载</span>
+            <a class="pj-home-button secondary" :href="withBase('/demo/')">在线体验</a>
+          </div>
+          <a class="pj-home-button primary" :href="withBase('/download/')">下载 PleaseJot <ArrowRight :size="17" :stroke-width="1.8" /></a>
         </div>
-        <p class="pj-home-platform-note">
-          {{ availablePlatforms }} 已开放下载
-          <span>·</span>
-          <a :href="withBase('/download/')">查看平台状态 <ArrowRight :size="13" /></a>
-        </p>
-        <p class="pj-home-invite">
-          想提前体验？<a :href="withBase('/invite/')">申请内测邀请码 <ArrowRight :size="13" /></a>
-        </p>
       </div>
     </section>
 
-    <section class="pj-home-features" aria-labelledby="pj-home-features-title">
-      <div class="pj-home-section-heading">
-        <div>
-          <p class="pj-home-section-kicker">CORE FEATURES</p>
-          <h2 id="pj-home-features-title">记录、整理与扩展，各有其位。</h2>
-          <p>围绕一篇笔记，把常用的资料管理能力放在一起。</p>
-        </div>
-        <div class="pj-home-rail-controls" aria-label="功能介绍翻页">
-          <button type="button" aria-label="上一项" @click="scrollFeatures(-1)">
-            <ArrowLeft :size="17" />
-          </button>
-          <button type="button" aria-label="下一项" @click="scrollFeatures(1)">
-            <ArrowRight :size="17" />
-          </button>
-        </div>
-      </div>
-
-      <div ref="featureRail" class="pj-home-feature-rail">
-        <article
-          v-for="feature in features"
-          :key="feature.number"
-          class="pj-home-feature"
-        >
-          <div class="pj-home-feature-meta">
-            <span>{{ feature.number }}</span>
-            <span>{{ feature.label }}</span>
-          </div>
-          <component :is="feature.Icon" class="pj-home-feature-icon" :size="34" :stroke-width="1.45" aria-hidden="true" />
-          <div class="pj-home-feature-copy">
-            <h3>{{ feature.title }}</h3>
-            <p>{{ feature.description }}</p>
-            <a :href="withBase(feature.href)">{{ feature.link }} <ArrowRight :size="15" /></a>
+    <section class="pj-home-features" aria-label="核心功能" aria-roledescription="轮播" @mouseenter="onPointer(true)" @mouseleave="onPointer(false)" @focusin="focusInside = true; clearAuto()" @focusout="onFocusOut">
+      <div ref="rail" class="pj-home-feature-rail" :class="{ 'is-reduced': reduced }" :data-moving="moving" :data-active="active">
+        <article v-for="(feature, i) in features" :key="feature.id" class="pj-home-feature" :class="{ 'no-transition': instant }" :data-slot="slots[i]" :style="{ '--slot': slots[i] }" :aria-label="feature.first" :inert="slots[i] < 0 || slots[i] > 1">
+          <div class="pj-feature-art">
+            <div class="pj-home-feature-copy">
+              <p class="pj-feature-label">{{ feature.label }}</p>
+              <h3>{{ feature.first }}<br />{{ feature.second }}</h3>
+              <a :href="withBase(feature.href)">{{ feature.link }} <ArrowRight :size="15" /></a>
+            </div>
+            <div v-if="feature.id === 'folders'" class="pj-feature-preview pj-folder-preview">
+              <div class="pj-preview-head"><span>我的笔记</span><small>功能示意</small></div>
+              <div v-for="(name, j) in ['学习资料','工作项目','读书笔记.md']" :key="name" class="pj-preview-row"><span class="pj-preview-icon"><component :is="j === 2 ? FileText : Folder" :size="17" :stroke-width="1.5" /></span>{{ name }}</div>
+            </div>
+            <div v-else-if="feature.id === 'attachments'" class="pj-feature-preview pj-attachment-preview">
+              <div class="pj-preview-head"><span>学习笔记.md</span><small>功能示意</small></div>
+              <p>Markdown 正文与附件</p>
+              <div class="pj-preview-content"><PencilLine :size="16" />手写 / 绘图</div>
+              <div class="pj-preview-content"><FileAudio :size="16" />音频 / 视频</div>
+              <div class="pj-preview-content"><FileText :size="16" />Word · Excel · PPT · PDF</div>
+            </div>
+            <div v-else class="pj-feature-preview pj-sync-preview">
+              <div class="pj-preview-head"><span>设备同步</span><small>功能示意</small></div>
+              <div class="pj-sync-devices"><div><Monitor :size="36" :stroke-width="1.5" />Windows</div><RefreshCw :size="24" :stroke-width="1.5" /><div><Smartphone :size="36" :stroke-width="1.5" />Android</div></div>
+              <p>设备发现 · 配对 · 同步</p>
+            </div>
           </div>
         </article>
       </div>
-    </section>
-
-    <section class="pj-home-more">
-      <div class="pj-home-more-copy">
-        <p class="pj-home-section-kicker">MORE THAN MARKDOWN</p>
-        <h2>一篇笔记，<br />容纳多种内容。</h2>
-        <p>
-          Markdown 负责组织文字，其他内容按需要放进正文。笔记不再局限于纯文本，也不必把资料拆散到不同应用。
-        </p>
-        <a class="pj-home-inline-link" :href="withBase('/guide/attachments.html')">
-          查看附件使用说明 <ArrowRight :size="16" />
-        </a>
+      <div class="pj-home-rail-controls" aria-label="功能介绍翻页">
+        <button type="button" aria-label="上一项" :disabled="moving" @click="move(-1)"><ArrowLeft :size="23" :stroke-width="1.6" /></button>
+        <button type="button" aria-label="下一项" :disabled="moving" @click="move(1)"><ArrowRight :size="23" :stroke-width="1.6" /></button>
       </div>
-
-      <div class="pj-home-content-list">
-        <div class="pj-home-content-row">
-          <PencilLine :size="21" :stroke-width="1.6" aria-hidden="true" />
-          <div><strong>手写 / 绘图</strong><span>在笔记中加入可编辑的手写画布。</span></div>
-          <span class="pj-home-content-kind">画布</span>
-        </div>
-        <div class="pj-home-content-row">
-          <div class="pj-home-media-icons">
-            <FileAudio :size="19" :stroke-width="1.6" />
-            <FileVideo :size="19" :stroke-width="1.6" />
-          </div>
-          <div><strong>音频 / 视频</strong><span>把声音和影像作为笔记内容的一部分。</span></div>
-          <span class="pj-home-content-kind">媒体</span>
-        </div>
-        <div class="pj-home-content-row">
-          <div class="pj-home-office-icons">
-            <FileText :size="18" />
-            <FileSpreadsheet :size="18" />
-            <Presentation :size="18" />
-            <FileType :size="18" />
-          </div>
-          <div><strong>Word / Excel / PPT / PDF</strong><span>Office 与 PDF 附件支持渲染查看，不直接编辑原文件。</span></div>
-          <span class="pj-home-content-kind">附件</span>
-        </div>
-      </div>
+      <span class="pj-visually-hidden" aria-live="polite">当前功能：{{ features[active].first }}</span>
     </section>
 
     <section class="pj-home-platform">
       <div class="pj-home-platform-copy">
-        <p class="pj-home-section-kicker">YOUR DEVICES</p>
-        <h2>资料留在自己的设备里。</h2>
-        <p>
-          PleaseJot 以本地文件和附件目录为主。局域网同步由你主动发起，不依赖中心云存储来保存笔记。
-        </p>
-        <a class="pj-home-inline-link" :href="withBase('/guide/sync.html')">
-          了解设备同步 <ArrowRight :size="16" />
-        </a>
+        <h2>在自己的设备上记录</h2>
+        <p>本地保存，按需同步。{{ availablePlatforms.replace('、', ' 与 ') }} 已开放下载。</p>
+        <a class="pj-home-inline-link" :href="withBase('/download/')">查看平台状态 <ArrowRight :size="16" /></a>
       </div>
-
       <div class="pj-home-platform-list">
         <div v-for="platform in platforms" :key="platform.name" class="pj-home-platform-item">
-          <component :is="platform.Icon" :size="23" :stroke-width="1.55" aria-hidden="true" />
           <span class="pj-home-platform-name">{{ platform.name }}</span>
-          <span class="pj-home-platform-status" :class="{ live: platform.status === '已发布' }">
-            {{ platform.status }}
-          </span>
+          <span class="pj-home-platform-status">{{ platform.status === '已发布' && platform.url ? '已发布' : '尚未开放' }}</span>
         </div>
       </div>
     </section>
 
     <section class="pj-home-cta">
-      <div>
-        <p class="pj-home-section-kicker">GET STARTED</p>
-        <h2>从一篇笔记开始。</h2>
-        <p>下载 PleaseJot，或先打开浏览器演示，了解基本操作。</p>
-      </div>
-      <div class="pj-home-cta-actions">
-        <a class="pj-home-button primary" :href="withBase('/download/')">
-          <Download :size="16" /> 下载软件
-        </a>
-        <a class="pj-home-button secondary" :href="withBase('/guide/')">
-          <BookOpen :size="16" /> 阅读文档
-        </a>
-      </div>
+      <div><h2>从一篇笔记开始。</h2><p>下载 PleaseJot，或先打开浏览器演示。</p></div>
+      <a class="pj-home-button primary" :href="withBase('/demo/')">在线体验</a>
     </section>
+
+    <div class="pj-home-footer-links">
+      <div class="pj-home-footer-brand">
+        <a :href="withBase('/')"><img :src="withBase('/logo.svg')" alt="" width="20" height="20" /> <strong>PleaseJot</strong></a>
+        <p>本地优先的 Markdown 笔记与资料管理工具。</p>
+      </div>
+      <div class="pj-home-footer-column"><h2>快捷入口</h2><a v-for="item in links" :key="item.href" :href="withBase(item.href)">{{ item.name }}</a></div>
+      <div class="pj-home-footer-column"><h2>关于</h2><a v-for="item in aboutLinks" :key="item.href" :href="withBase(item.href)">{{ item.name }}</a></div>
+    </div>
   </main>
 </template>

@@ -1,93 +1,50 @@
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
-import path from 'node:path'
-
-const origin = process.env.PREVIEW_URL || 'http://127.0.0.1:4173/pleasejot/'
-const output = 'pleasejot-visual-review/complex-motion'
-mkdirSync(output, { recursive: true })
-const browser = await chromium.launch({ headless: true })
-const assert = (ok, message) => { if (!ok) throw new Error(message) }
-
-try {
-  for (const width of [320, 390, 768, 1440]) {
-    for (const colorScheme of ['light', 'dark']) {
-      const page = await browser.newPage({
-        viewport: { width, height: 900 },
-        colorScheme,
-        reducedMotion: 'no-preference'
-      })
-      const errors = []
-      page.on('pageerror', error => errors.push(error.message))
-      await page.goto(origin, { waitUntil: 'networkidle' })
-      await page.locator('.platform-strip').waitFor()
-      await page.waitForTimeout(250)
-
-      const layout = await page.evaluate(() => {
-        const features = [...document.querySelectorAll('.feature-section')]
-        const platformItems = [...document.querySelectorAll('.platform-item')]
-        const style = element => {
-          const css = getComputedStyle(element)
-          return {
-            background: css.backgroundColor,
-            radius: css.borderRadius,
-            shadow: css.boxShadow,
-            borderWidth: css.borderTopWidth
-          }
-        }
-        const flatSurfaces = [
-          ...document.querySelectorAll('.feature-visual, .sync-device, .tree-card, .super-document, .super-cards > div')
-        ].map(style)
-        return {
-          featureCount: features.length,
-          featureTops: features.map(element => Math.round(element.getBoundingClientRect().top + scrollY)),
-          platformCount: platformItems.length,
-          platformText: document.querySelector('.platform-strip')?.textContent || '',
-          stackCount: document.querySelectorAll('.pj-stack, .pj-stack-active').length,
-          carouselCount: document.querySelectorAll('.pj-carousel').length,
-          overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
-          flatSurfaces,
-          platformColumns: getComputedStyle(document.querySelector('.platform-strip-list')).gridTemplateColumns
-        }
-      })
-
-      assert(layout.featureCount === 3, 'expected three feature sections: ' + JSON.stringify(layout))
-      assert(layout.platformCount === 5, 'expected five platform entries: ' + JSON.stringify(layout))
-      assert(/Windows/.test(layout.platformText) && /macOS/.test(layout.platformText) &&
-        /Android/.test(layout.platformText) && /iOS/.test(layout.platformText) &&
-        /iPadOS/.test(layout.platformText), 'platform labels are incomplete')
-      assert(layout.stackCount === 0, 'obsolete stacked feature cards remain')
-      assert(layout.carouselCount === 0, 'obsolete platform carousel remains')
-      assert(layout.overflow <= 2, 'horizontal overflow at ' + width + ': ' + layout.overflow)
-      assert(layout.featureTops.every((top, index, all) => index === 0 || top > all[index - 1]),
-        'feature sections are not in normal document flow: ' + JSON.stringify(layout.featureTops))
-      assert(layout.flatSurfaces.length >= 10, 'feature examples are missing')
-      assert(layout.flatSurfaces.every(surface =>
-        surface.background === 'rgba(0, 0, 0, 0)' &&
-        surface.radius === '0px' &&
-        surface.shadow === 'none' &&
-        surface.borderWidth === '0px'
-      ), 'small feature panels are still styled as cards: ' + JSON.stringify(layout.flatSurfaces))
-
-      await page.screenshot({
-        path: path.join(output, width + '-' + colorScheme + '-home.png'),
-        fullPage: true,
-        animations: 'disabled'
-      })
-      await page.locator('.section-intro').scrollIntoViewIfNeeded()
-      await page.screenshot({
-        path: path.join(output, width + '-' + colorScheme + '-features.png'),
-        animations: 'disabled'
-      })
-
-      await page.emulateMedia({ reducedMotion: 'reduce' })
-      await page.waitForFunction(() => !document.querySelector('.pj-motion-ready'))
-      assert(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth <= 2),
-        'horizontal overflow after reduced motion')
-      assert(errors.length === 0, 'JavaScript errors: ' + errors.join(' | '))
-      await page.close()
-    }
-  }
-  console.log('COMPLEX_MOTION_REGRESSION_PASSED')
-} finally {
-  await browser.close()
-}
+const origin=process.env.PREVIEW_URL||'http://127.0.0.1:4173/pleasejot/'
+const output='pleasejot-visual-review/complex-motion'
+mkdirSync(output,{recursive:true})
+const browser=await chromium.launch({headless:true})
+const failures=[]
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)}
+try{
+ for(const width of [320,390,768,1024,1280,1440]) for(const colorScheme of ['light','dark']){
+  const page=await browser.newPage({viewport:{width,height:900},colorScheme,reducedMotion:'reduce'})
+  const errors=[];page.on('pageerror',e=>errors.push(e.message))
+  try{
+   assert((await page.goto(origin,{waitUntil:'networkidle',timeout:45000}))?.ok(),'HTTP error')
+   const rail=page.locator('.pj-home-feature-rail')
+   const active=()=>rail.getAttribute('data-active')
+   const cards=page.locator('.pj-home-feature')
+   assert(await cards.count()===3,'three feature cards required')
+   assert(await page.locator('.pj-home-platform-item').count()===5,'five platforms required')
+   const before=Number(await active())
+   for(let i=1;i<=3;i++){
+    await page.locator('button[aria-label="下一项"]').click()
+    assert(Number(await active())===(before+i)%3,'next carousel wrap incorrect')
+    const slots=await cards.evaluateAll(els=>els.map(el=>Number(el.dataset.slot)).sort())
+    assert(JSON.stringify(slots)==='[0,1,2]','invalid card slots')
+   }
+   await page.locator('button[aria-label="上一项"]').click()
+   assert(Number(await active())===(before+2)%3,'previous carousel wrap incorrect')
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=2),'overflow')
+   await page.screenshot({path:output+'/'+width+'-'+colorScheme+'-home.png',fullPage:true,animations:'disabled'})
+   assert(!errors.length,errors.join(' | '))
+  }catch(e){failures.push(width+'/'+colorScheme+': '+e.message)}finally{await page.close()}
+ }
+ // Verify the full duration and automatic cycling independently of reduced-motion tests.
+ const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'})
+ try{
+  await page.goto(origin,{waitUntil:'networkidle'})
+  const rail=page.locator('.pj-home-feature-rail')
+  await page.waitForFunction(()=>document.querySelector('.pj-home-feature-rail').dataset.active==='1',null,{timeout:9000})
+  assert(await rail.getAttribute('data-moving')==='false','auto cycle did not settle')
+  await page.locator('button[aria-label="下一项"]').focus()
+  await page.waitForTimeout(3300)
+  assert(await rail.getAttribute('data-active')==='1'&&await rail.getAttribute('data-moving')==='false','carousel auto-play did not pause on focus')
+  await page.locator('button[aria-label="上一项"]').click()
+  await page.waitForFunction(()=>document.querySelector('.pj-home-feature-rail').dataset.active==='0',null,{timeout:4000})
+  assert(await rail.getAttribute('data-moving')==='false','manual animated move did not settle')
+ }catch(e){failures.push('animated desktop: '+e.message)}finally{await page.close()}
+}finally{await browser.close()}
+if(failures.length){console.error('COMPLEX_MOTION_FAILURES '+JSON.stringify(failures));process.exitCode=1}
+else console.log('COMPLEX_MOTION_REGRESSION_PASSED')
