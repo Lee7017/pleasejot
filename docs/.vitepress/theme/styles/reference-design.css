@@ -1261,3 +1261,10 @@ body,
   .pj-home-platform-item > svg { grid-row: 1 / 3; }
   .pj-home-platform-status { grid-column: 3; grid-row: 1 / 3; }
 }
+
+.dark .VPNavBarHamburger {
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
