@@ -57,6 +57,17 @@ const availablePlatforms = releasePlatforms
   .map(item => item.name)
   .join('、')
 
+function scrollFeatures(direction: -1 | 1) {
+  const rail = featureRail.value
+  const firstCard = rail?.querySelector<HTMLElement>('.pj-home-feature')
+  if (!rail || !firstCard) return
+  const gap = Number.parseFloat(getComputedStyle(rail).columnGap || '16') || 16
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  rail.scrollBy({
+    left: direction * (firstCard.getBoundingClientRect().width + gap),
+    behavior: reduceMotion ? 'auto' : 'smooth'
+  })
+}
 </script>
 
 <template>
