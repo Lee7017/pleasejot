@@ -1178,3 +1178,50 @@ body,
   .pj-home-cta-actions { width: 100%; }
   .pj-home-cta-actions .pj-home-button { flex: 1; }
 }
+
+
+/* Preserve the immersive feedback form on touch devices; the shared page frame
+   must not add padding around the viewport-filling questionnaire. */
+.feedback-page.page-design { padding: 64px 24px 76px !important; }
+@media (max-width: 767px), (pointer: coarse) and (max-width: 1023px) {
+  .feedback-page.page-design { padding: 0 !important; }
+  .feedback-page .feedback-intro { margin: 0 !important; }
+  .feedback-page .feedback-panel {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .feedback-page .feedback-frame {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+}
+
+/* Give the documentation layout the same generous measure as the reference
+   on ultrawide displays, without stretching paragraph line length too far. */
+@media (min-width: 1650px) {
+  :root {
+    --vp-layout-max-width: 1760px;
+    --vp-content-width: 840px;
+    --vp-sidebar-width: 260px;
+  }
+  .VPDoc.has-sidebar.has-aside .content-container { max-width: 840px; }
+  .VPDoc.has-sidebar:not(.has-aside) .content-container { max-width: 960px; }
+  .VPDoc:not(.has-sidebar) > .container { max-width: 1440px; }
+  .VPDoc:not(.has-sidebar) > .container > .content { max-width: 1000px; }
+}
+@media (min-width: 1440px) {
+  .VPNavBar.has-sidebar .container > .content { padding-right: 0 !important; }
+}
+
+/* The menu button is a control, not a decorative tile. */
+.VPNavBarHamburger {
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.VPNavBarHamburger:hover { background: var(--pj-surface) !important; }
