@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref } from 'vue'
 import { withBase } from 'vitepress'
 import {
   ArrowLeft, ArrowRight, BookOpen, Download, FileAudio, FileSpreadsheet,
@@ -8,11 +8,7 @@ import {
 } from 'lucide-vue-next'
 import { releasePlatforms } from '../data/releases'
 
-const home = ref<HTMLElement | null>(null)
 const featureRail = ref<HTMLElement | null>(null)
-const motionReady = ref(false)
-let observer: IntersectionObserver | undefined
-let preference: MediaQueryList | undefined
 
 const features = [
   {
@@ -50,63 +46,21 @@ const platformIcons = {
   laptop: Laptop,
   tablet: Tablet
 }
-const platforms = releasePlatforms.map(item => ({
-  ...item,
-  Icon: platformIcons[item.icon]
-}))
+const platforms = releasePlatforms.flatMap(item => item.name === 'iOS / iPadOS'
+  ? [
+      { ...item, name: 'iOS', icon: 'smartphone' as const, Icon: Smartphone },
+      { ...item, name: 'iPadOS', icon: 'tablet' as const, Icon: Tablet }
+    ]
+  : [{ ...item, Icon: platformIcons[item.icon] }])
 const availablePlatforms = releasePlatforms
   .filter(item => item.status === '已发布')
   .map(item => item.name)
   .join('、')
 
-function stopMotion() {
-  observer?.disconnect()
-  observer = undefined
-  motionReady.value = false
-  home.value?.querySelectorAll('.pj-home-visible').forEach(element => {
-    element.classList.remove('pj-home-visible')
-  })
-}
-
-function startMotion() {
-  stopMotion()
-  if (!home.value || preference?.matches) return
-  motionReady.value = true
-  if (!('IntersectionObserver' in window)) return
-  observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue
-      entry.target.classList.add('pj-home-visible')
-      observer?.unobserve(entry.target)
-    }
-  }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' })
-  home.value.querySelectorAll('[data-pj-home-reveal]').forEach(element => observer?.observe(element))
-}
-
-function scrollFeatures(direction: -1 | 1) {
-  const rail = featureRail.value
-  const firstCard = rail?.querySelector<HTMLElement>('.pj-home-feature')
-  if (!rail || !firstCard) return
-  const gap = Number.parseFloat(getComputedStyle(rail).columnGap || '16') || 16
-  rail.scrollBy({
-    left: direction * (firstCard.getBoundingClientRect().width + gap),
-    behavior: preference?.matches ? 'auto' : 'smooth'
-  })
-}
-
-onMounted(() => {
-  preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-  startMotion()
-  preference.addEventListener('change', startMotion)
-})
-onBeforeUnmount(() => {
-  preference?.removeEventListener('change', startMotion)
-  stopMotion()
-})
 </script>
 
 <template>
-  <main ref="home" class="pj-home" :class="{ 'pj-home-motion': motionReady }">
+  <main class="pj-home">
     <section class="pj-home-hero">
       <div class="pj-home-hero-inner">
         <p class="pj-home-kicker">PLEASEJOT <span>·</span> 本地优先的 Markdown 资料库</p>
@@ -155,7 +109,6 @@ onBeforeUnmount(() => {
           v-for="feature in features"
           :key="feature.number"
           class="pj-home-feature"
-          data-pj-home-reveal
         >
           <div class="pj-home-feature-meta">
             <span>{{ feature.number }}</span>
@@ -171,7 +124,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section class="pj-home-more" data-pj-home-reveal>
+    <section class="pj-home-more">
       <div class="pj-home-more-copy">
         <p class="pj-home-section-kicker">MORE THAN MARKDOWN</p>
         <h2>一篇笔记，<br />容纳多种内容。</h2>
@@ -210,7 +163,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section class="pj-home-platform" data-pj-home-reveal>
+    <section class="pj-home-platform">
       <div class="pj-home-platform-copy">
         <p class="pj-home-section-kicker">YOUR DEVICES</p>
         <h2>资料留在自己的设备里。</h2>
