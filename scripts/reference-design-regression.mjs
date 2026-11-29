@@ -60,6 +60,7 @@ try {
           overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth),
           features: document.querySelectorAll('.pj-home-feature').length,
           platformItems: document.querySelectorAll('.pj-home-platform-item').length,
+          platformColumns: getComputedStyle(document.querySelector('.pj-home-platform-list')).gridTemplateColumns.split(' ').length,
           moreVisible: !!more && style(more).display !== 'none' && style(more).visibility !== 'hidden' && Number(style(more).opacity) > 0.95,
           platformVisible: !!platforms && style(platforms).display !== 'none' && style(platforms).visibility !== 'hidden' && Number(style(platforms).opacity) > 0.95,
           featureRail: featureRail ? {
@@ -81,15 +82,12 @@ try {
       assert(home.overflow <= 2, 'horizontal overflow ' + home.overflow)
       assert(home.features === 3, 'feature rail should contain three real product features')
       assert(home.platformItems === 5, 'platform strip should list Windows, macOS, Android, iOS and iPadOS')
+      const expectedPlatformColumns = variant.width >= 1280 ? 5 : variant.width > 680 ? 3 : 1
+      assert(home.platformColumns === expectedPlatformColumns, 'unbalanced platform layout ' + home.platformColumns)
       assert(home.moreVisible && home.platformVisible, 'a lower homepage section is hidden')
       assert(!home.fakePreview, 'a hand-drawn fake application screenshot remains')
       assert(home.h1Opacity === '1', 'homepage title is not visible')
       assert(home.featureRail?.scrollWidth > home.featureRail?.width, 'feature rail is not horizontally scrollable')
-
-      await page.locator('.pj-home-rail-controls button[aria-label="下一项"]').click()
-      await page.waitForTimeout(80)
-      const scrollLeft = await page.locator('.pj-home-feature-rail').evaluate(element => element.scrollLeft)
-      assert(scrollLeft > 0, 'feature carousel next button did not move the rail')
 
       if (variant.width === 1440 || variant.width === 390) {
         await page.screenshot({
@@ -98,6 +96,11 @@ try {
           animations: 'disabled'
         })
       }
+
+      await page.locator('.pj-home-rail-controls button[aria-label="下一项"]').click()
+      await page.waitForTimeout(80)
+      const scrollLeft = await page.locator('.pj-home-feature-rail').evaluate(element => element.scrollLeft)
+      assert(scrollLeft > 0, 'feature carousel next button did not move the rail')
 
       // The mobile menu remains operable and does not introduce horizontal overflow.
       if (variant.width === 320 || variant.width === 390) {
