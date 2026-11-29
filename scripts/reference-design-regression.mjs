@@ -61,6 +61,7 @@ try {
           features: document.querySelectorAll('.pj-home-feature').length,
           platformItems: document.querySelectorAll('.pj-home-platform-item').length,
           platformColumns: getComputedStyle(document.querySelector('.pj-home-platform-list')).gridTemplateColumns.split(' ').length,
+          featureControlsDisplay: getComputedStyle(document.querySelector('.pj-home-rail-controls')).display,
           moreVisible: !!more && style(more).display !== 'none' && style(more).visibility !== 'hidden' && Number(style(more).opacity) > 0.95,
           platformVisible: !!platforms && style(platforms).display !== 'none' && style(platforms).visibility !== 'hidden' && Number(style(platforms).opacity) > 0.95,
           featureRail: featureRail ? {
@@ -87,7 +88,12 @@ try {
       assert(home.moreVisible && home.platformVisible, 'a lower homepage section is hidden')
       assert(!home.fakePreview, 'a hand-drawn fake application screenshot remains')
       assert(home.h1Opacity === '1', 'homepage title is not visible')
-      assert(home.featureRail?.scrollWidth > home.featureRail?.width, 'feature rail is not horizontally scrollable')
+      if (variant.width >= 1280) {
+        assert(home.featureRail?.scrollWidth <= home.featureRail?.width + 2, 'desktop feature cards are clipped')
+        assert(home.featureControlsDisplay === 'none', 'desktop feature controls should be hidden when all cards fit')
+      } else {
+        assert(home.featureRail?.scrollWidth > home.featureRail?.width, 'tablet/mobile feature rail is not horizontally scrollable')
+      }
 
       if (variant.width === 1440 || variant.width === 390) {
         await page.screenshot({
@@ -97,10 +103,12 @@ try {
         })
       }
 
-      await page.locator('.pj-home-rail-controls button[aria-label="下一项"]').click()
-      await page.waitForTimeout(80)
-      const scrollLeft = await page.locator('.pj-home-feature-rail').evaluate(element => element.scrollLeft)
-      assert(scrollLeft > 0, 'feature carousel next button did not move the rail')
+      if (variant.width < 1280) {
+        await page.locator('.pj-home-rail-controls button[aria-label="下一项"]').click()
+        await page.waitForTimeout(80)
+        const scrollLeft = await page.locator('.pj-home-feature-rail').evaluate(element => element.scrollLeft)
+        assert(scrollLeft > 0, 'feature carousel next button did not move the rail')
+      }
 
       // The mobile menu remains operable and does not introduce horizontal overflow.
       if (variant.width === 320 || variant.width === 390) {
@@ -114,6 +122,21 @@ try {
           'mobile menu has horizontal overflow')
         await hamburger.click()
         await menu.waitFor({ state: 'detached', timeout: 5000 })
+
+        await page.goto(new URL('feedback/', origin).href, { waitUntil: 'networkidle', timeout: 45000 })
+        const feedbackHeading = page.locator('.feedback-page .feedback-intro h1')
+        await feedbackHeading.waitFor({ state: 'visible' })
+        const feedback = await page.evaluate(() => ({
+          headingSize: getComputedStyle(document.querySelector('.feedback-page .feedback-intro h1')).fontSize,
+          pagePosition: getComputedStyle(document.querySelector('.feedback-page')).position,
+          pageTop: document.querySelector('.feedback-page').getBoundingClientRect().top,
+          navHeight: document.querySelector('.VPNavBar').getBoundingClientRect().height,
+          overflow: Math.max(0, document.documentElement.scrollWidth - innerWidth)
+        }))
+        assert(feedback.headingSize === '16px', 'mobile feedback heading is not compact: ' + feedback.headingSize)
+        assert(feedback.pagePosition === 'fixed', 'mobile feedback page is not viewport-filling')
+        assert(Math.abs(feedback.pageTop - feedback.navHeight) <= 1, 'mobile feedback page does not begin below the navigation')
+        assert(feedback.overflow <= 2, 'mobile feedback page has horizontal overflow')
       }
 
       if (variant.width === 1920) {
