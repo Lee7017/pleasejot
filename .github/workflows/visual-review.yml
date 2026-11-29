@@ -14,6 +14,7 @@ on:
       - 'scripts/motion-regression.mjs'
       - 'scripts/complex-motion-regression.mjs'
       - 'scripts/apple-color-regression.mjs'
+      - 'scripts/reference-design-regression.mjs'
       - '.github/workflows/visual-review.yml'
   pull_request:
     branches: [main]
@@ -21,6 +22,7 @@ on:
       - 'docs/.vitepress/theme/**'
       - 'scripts/motion-regression.mjs'
       - 'scripts/all-pages-regression.mjs'
+      - 'scripts/reference-design-regression.mjs'
       - 'docs/**/*.md'
       - '.github/workflows/visual-review.yml'
   workflow_dispatch:
@@ -63,7 +65,7 @@ jobs:
             sleep 1
           done
           failed=0
-          for script in all-pages-regression apple-color-regression complex-motion-regression motion-regression visual-review layout-regression feedback-regression; do
+          for script in all-pages-regression apple-color-regression complex-motion-regression motion-regression visual-review layout-regression feedback-regression reference-design-regression; do
             echo "::group::${script}"
             node "scripts/${script}.mjs" || failed=1
             echo "::endgroup::"
