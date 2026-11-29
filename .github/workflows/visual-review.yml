@@ -19,7 +19,7 @@ on:
     branches: [main]
     paths:
       - 'docs/.vitepress/theme/**'
-      - 'scripts/motion-regression.mjs'
+      - 'scripts/reference-design-regression.mjs'
       - 'scripts/all-pages-regression.mjs'
       - 'scripts/reference-design-regression.mjs'
       - 'docs/**/*.md'
