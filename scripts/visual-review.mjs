@@ -218,7 +218,7 @@ for (const c of [
     const expectedRepository = process.env.GITHUB_REPOSITORY || 'Lee7017/pleasejot'
     if (await page.getByText('下载链路测试 · PNG 图片').count()) failures.push('removed test-download block is still visible')
     if (await page.getByRole('link', { name: /下载测试图片/ }).count()) failures.push('removed test-download link is still visible')
-    const releasesLink = page.getByRole('link', { name: /查看所有历史版本/ })
+    const releasesLink = page.locator('.dl-bottom').getByRole('link', { name: /^历史版本/ })
     if (await releasesLink.getAttribute('href') !== `https://github.com/${expectedRepository}/releases`)
       failures.push('releases link does not match current repository')
     const card = page.locator('.download-card').first()
