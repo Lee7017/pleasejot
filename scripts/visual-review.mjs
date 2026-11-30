@@ -58,25 +58,25 @@ for (const c of [
   if (c.label === 'downloads-desktop' || c.label === 'downloads-mobile') {
     const iosCard = await page.evaluate(() => ({
       cardCount: document.querySelectorAll('.download-grid > .download-card').length,
-      inlineSupport: !!document.querySelector('.download-grid > .ios-support-card'),
+      separateSupport: !!document.querySelector('.dl-support > .ios-support-card'),
       supportCount: document.querySelectorAll('#ios-support').length,
-      supportTitle: document.querySelector('.download-grid > .ios-support-card h2')?.textContent?.trim(),
-      supportLink: document.querySelector('.download-grid > .ios-support-card a.ios-support-link')?.getAttribute('href'),
-      linkInHeader: !!document.querySelector('.download-grid > .ios-support-card .ios-card-heading > a.ios-support-link'),
-      supporterArea: !!document.querySelector('.download-grid > .ios-support-card .ios-carousel'),
-      progressArea: !!document.querySelector('.download-grid > .ios-support-card .ios-progress-track'),
-      refreshButtonCount: document.querySelectorAll('.download-grid > .ios-support-card .ios-refresh').length,
+      supportTitle: document.querySelector('.dl-support > .ios-support-card h2')?.textContent?.trim(),
+      supportLink: document.querySelector('.dl-support > .ios-support-card a.ios-support-link')?.getAttribute('href'),
+      linkInHeader: !!document.querySelector('.dl-support > .ios-support-card .ios-card-heading > a.ios-support-link'),
+      supporterArea: !!document.querySelector('.dl-support > .ios-support-card .ios-carousel'),
+      progressArea: !!document.querySelector('.dl-support > .ios-support-card .ios-progress-track'),
+      refreshButtonCount: document.querySelectorAll('.dl-support > .ios-support-card .ios-refresh').length,
       removedCopyPresent: /已确认支持|手动刷新仅获取已发布的数据|自愿公开/.test(
-        document.querySelector('.download-grid > .ios-support-card')?.textContent || ''),
-      schedule: document.querySelector('.download-grid > .ios-support-card .ios-sync-line')?.textContent?.trim(),
-      danmakuArea: !!document.querySelector('.download-grid > .ios-support-card .ios-danmaku-panel'),
-      danmakuHeadingRemoved: !document.querySelector('.download-grid > .ios-support-card .ios-carousel h3'),
-      linkIcon: !!document.querySelector('.download-grid > .ios-support-card .ios-support-link-arrow'),
-      supportActionHeight: Math.round(document.querySelector('.download-grid > .ios-support-card .ios-support-link')?.getBoundingClientRect().height ?? 0),
-      supportActionRadius: getComputedStyle(document.querySelector('.download-grid > .ios-support-card .ios-support-link')).borderRadius
+        document.querySelector('.dl-support > .ios-support-card')?.textContent || ''),
+      schedule: document.querySelector('.dl-support > .ios-support-card .ios-sync-line')?.textContent?.trim(),
+      danmakuArea: !!document.querySelector('.dl-support > .ios-support-card .ios-danmaku-panel'),
+      danmakuHeadingRemoved: !document.querySelector('.dl-support > .ios-support-card .ios-carousel h3'),
+      linkIcon: !!document.querySelector('.dl-support > .ios-support-card .ios-support-link-arrow'),
+      supportActionHeight: Math.round(document.querySelector('.dl-support > .ios-support-card .ios-support-link')?.getBoundingClientRect().height ?? 0),
+      supportActionRadius: getComputedStyle(document.querySelector('.dl-support > .ios-support-card .ios-support-link')).borderRadius
     }))
-    if (iosCard.cardCount !== 4 || !iosCard.inlineSupport || iosCard.supportCount !== 1)
-      failures.push(c.label + ': iOS support must replace the fourth download card without an extra block')
+    if (iosCard.cardCount !== 4 || !iosCard.separateSupport || iosCard.supportCount !== 1)
+      failures.push(c.label + ': four equal platform cards and one separate iOS support plan required')
     if (iosCard.supportTitle !== 'iOS 开发者支持计划' || !iosCard.supporterArea ||
         !iosCard.progressArea || !iosCard.danmakuArea || !iosCard.danmakuHeadingRemoved ||
         !iosCard.linkIcon || iosCard.supportActionHeight !== 32 || !iosCard.schedule?.includes('每隔数小时更新') ||
@@ -84,7 +84,21 @@ for (const c of [
       failures.push(c.label + ': iOS support card is missing its required content')
     if (iosCard.supportLink !== 'https://afdian.com/item/d9aa8642e2b411f181af52540025c377')
       failures.push(c.label + ': iOS support link is incorrect')
-    findings.push({ test: 'ios-support-in-grid-' + c.label, ...iosCard })
+    const platformLayout = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('.download-grid > .dl-platform')]
+      return cards.map(card => {
+        const r = card.getBoundingClientRect()
+        return { name:card.dataset.platform, width:r.width, height:r.height, x:r.x, y:r.y, artwork:!!card.querySelector('.dl-device'), download:card.querySelector('a.download-action')?.getAttribute('href') || null }
+      })
+    })
+    if (platformLayout.length!==4 || platformLayout.some(card => !card.artwork || Math.abs(card.width-platformLayout[0].width)>2 || Math.abs(card.height-platformLayout[0].height)>2))
+      failures.push(c.label + ': platform cards must have equal dimensions and artwork')
+    if (platformLayout.length===4 && (c.mobile ? platformLayout.some(card=>Math.abs(card.x-platformLayout[0].x)>1) : !(Math.abs(platformLayout[0].y-platformLayout[1].y)<1 && Math.abs(platformLayout[2].y-platformLayout[3].y)<1 && platformLayout[2].y>platformLayout[0].y)))
+      failures.push(c.label + ': incorrect equal platform grid')
+    if (platformLayout.filter(card=>card.download).length!==2 || platformLayout.some(card=>card.download && !card.download.startsWith('https://github.com/')))
+      failures.push(c.label + ': invalid published download state')
+    findings.push({test:'equal-platform-cards', layout:platformLayout})
+    findings.push({ test: 'ios-support-below-grid-' + c.label, ...iosCard })
   }
   // 回归场景：OTA GitHub Raw 不可访问时，仍可经 OTA 仓库 Contents API 读取
   // 显示真实同步时间，而非误显示“尚未同步”。
