@@ -3,6 +3,8 @@ import { h, onMounted, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import './base.css'
+import './styles/guide.css'
+import GuideNavActions from './components/GuideNavActions.vue'
 import HomeLanding from './components/HomeLanding.vue'
 import DownloadCards from './components/DownloadCards.vue'
 import IosSupport from './components/IosSupport.vue'
@@ -19,7 +21,8 @@ export default {
   extends: DefaultTheme,
   Layout: () => h(DefaultTheme.Layout, null, {
     'layout-bottom': () => h(BackToTop),
-    'doc-before': () => h(DocPageHeader)
+    'doc-before': () => h(DocPageHeader),
+    'nav-bar-content-after': () => h(GuideNavActions)
   }),
   setup() {
     // VitePress 1.6.4 的 force-auto 使用系统媒体查询，但动态切换
