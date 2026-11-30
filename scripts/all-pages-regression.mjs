@@ -79,7 +79,7 @@ async function reviewVariant(v){
            overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),
            body:getComputedStyle(document.body).backgroundColor,
            header:document.querySelector('.pj-doc-header')?.getAttribute('data-pj-doc-kind'),
-           nav:!!document.querySelector('.VPNavBar'),
+           nav:!!document.querySelector('.VPNavBar, html[data-pj-reference-home] .nav-header'),
            links:document.querySelectorAll('.pj-doc-link-card').length,
            releaseLinks:document.querySelectorAll('.pj-release-latest,.pj-release-row').length,
            demoHref:document.querySelector('.pj-demo-open')?.getAttribute('href'),
@@ -97,7 +97,7 @@ async function reviewVariant(v){
        results.push({id,...metrics,errors:[...errors]})
        check(metrics.heading,'missing H1')
        check(metrics.headingOpacity==='1','heading obscured')
-       check(metrics.nav,'missing VitePress navbar')
+       check(metrics.nav,'missing website navbar')
        check(metrics.overflow<=2,'horizontal overflow '+metrics.overflow)
        check(metrics.body!=='rgba(0, 0, 0, 0)','page background is transparent')
        if(staticDocs(route))check(metrics.header,'document design header missing')

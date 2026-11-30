@@ -6,6 +6,17 @@ import { createChangelogSidebar } from './changelogSidebar'
 
 const base = process.env.SITE_BASE || '/'
 const demoSource = fileURLToPath(new URL('../public/demo/index.html', import.meta.url))
+// The landing page uses the supplied HTML/CSS snapshot without VitePress
+// resetting its layout or interfering with its native motion scripts.
+const homeSource = fileURLToPath(new URL('./reference-home/index.html', import.meta.url))
+async function readHomeEntry() {
+  const html = await readFile(homeSource, 'utf8')
+  if (!html.includes('data-pj-reference-home="true"')) throw new Error('Missing reference homepage')
+  return html
+    .replaceAll('https://lee7017.github.io/pleasejot/', base)
+    .replaceAll('href="assets/', 'href="' + base + 'home-assets/')
+    .replaceAll('src="assets/', 'src="' + base + 'home-assets/')
+}
 async function readDemoEntry() {
   const html = await readFile(demoSource, 'utf8')
   if (!html.includes('id="root"')) throw new Error('Expected the independent React Web Mock HTML entry')
@@ -28,12 +39,21 @@ export default defineConfig({
     const launcher = await readFile(resolve(siteConfig.outDir, 'demo/index.html'), 'utf8')
     if (!launcher.includes('data-pj-demo-launch')) throw new Error('Vue demo launcher was overwritten during build')
     await writeFile(resolve(siteConfig.outDir, 'demo/app.html'), await readDemoEntry(), 'utf8')
+    await writeFile(resolve(siteConfig.outDir, 'index.html'), await readHomeEntry(), 'utf8')
   },
   vite: {
     plugins: [{
-      name: 'pleasejot-demo-dev-entry',
+      name: 'pleasejot-independent-entries',
       configureServer(server) {
         server.middlewares.use((req, res, next) => {
+          const path = (req.url || '').split('?')[0]
+          if (path === base || path === base + 'index.html' || path === '/' || path === '/index.html') {
+            readHomeEntry().then(html => {
+              res.setHeader('Content-Type', 'text/html; charset=utf-8')
+              res.end(html)
+            }).catch(next)
+            return
+          }
           if (!/(?:^|\/)demo\/app\.html(?:\?|$)/.test(req.url || '')) return next()
           readDemoEntry().then(html => {
             res.setHeader('Content-Type', 'text/html; charset=utf-8')

@@ -47,7 +47,7 @@ for (const c of [
     overflow: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
     pageOpacity: getComputedStyle(document.querySelector('.VPContent') || document.body).opacity,
     hiddenReveal: document.querySelectorAll('.motion-reveal:not(.is-revealed)').length,
-    navCount: document.querySelectorAll('.VPNavBarMenuLink').length
+    navCount: document.querySelectorAll('.VPNavBarMenuLink, .nav-primary .nav-link').length
   }))
   if (!response?.ok()) failures.push(c.label + ': HTTP ' + response?.status())
   if (!check.heading) failures.push(c.label + ': missing h1')
@@ -236,12 +236,12 @@ for (const c of [
   }
   if (c.label === 'home-desktop') {
     // “关于”必须是链接，不能是悬浮即展开的下拉按钮。
-    const about = page.locator('.VPNavBarMenu').getByRole('link', { name: '关于', exact: true })
+    const about = page.locator('.nav-primary').getByRole('link', { name: '关于', exact: true })
     if (await about.count() !== 1) failures.push('desktop: 关于 is not a single link')
     else {
       await about.hover()
       await page.waitForTimeout(250)
-      const groupCount = await page.locator('.VPNavBarMenuGroup').count()
+      const groupCount = await page.locator('.nav-primary button[aria-haspopup="menu"]').count()
       if (groupCount !== 0) failures.push('desktop: hovering about still opens a nav dropdown')
       await capture(page, 'about-nav-desktop-before-click.png', false)
       await about.click()
@@ -257,9 +257,9 @@ for (const c of [
     }
   }
   if (c.label === 'home-mobile') {
-    const toggle = page.locator('.VPNavBarHamburger').first()
+    const toggle = page.locator('#pj-menu-toggle').first()
     await toggle.click()
-    const link = page.locator('.VPNavScreen').getByRole('link', { name: '关于', exact: true })
+    const link = page.locator('#pj-mobile-nav').getByRole('link', { name: '关于', exact: true })
     if (await link.count() !== 1) failures.push('mobile: 关于 is not a single link')
     else {
       await capture(page, 'about-nav-mobile-open.png', false)

@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'docs/.vitepress/theme/**'
+      - 'docs/.vitepress/reference-home/**'
+      - 'docs/public/home-assets/**'
+      - 'scripts/reference-home-regression.mjs'
       - 'docs/.vitepress/config.ts'
       - 'docs/**/*.md'
       - 'scripts/all-pages-regression.mjs'
@@ -15,6 +18,9 @@ on:
     branches: [main]
     paths:
       - 'docs/.vitepress/theme/**'
+      - 'docs/.vitepress/reference-home/**'
+      - 'docs/public/home-assets/**'
+      - 'scripts/reference-home-regression.mjs'
       - 'scripts/all-pages-regression.mjs'
       - 'scripts/visual-review.mjs'
       - 'scripts/feedback-regression.mjs'
@@ -60,7 +66,7 @@ jobs:
             sleep 1
           done
           failed=0
-          for script in all-pages-regression visual-review feedback-regression; do
+          for script in all-pages-regression visual-review feedback-regression reference-home-regression; do
             echo "::group::${script}"
             node "scripts/${script}.mjs" || failed=1
             echo "::endgroup::"

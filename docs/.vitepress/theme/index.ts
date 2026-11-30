@@ -1,6 +1,6 @@
 import type { Theme } from 'vitepress'
 import { h, onMounted, watch } from 'vue'
-import { useData } from 'vitepress'
+import { useData, withBase } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import './base.css'
 import HomeLanding from './components/HomeLanding.vue'
@@ -31,7 +31,22 @@ export default {
       }, { immediate: true })
     })
   },
-  enhanceApp({ app }) {
+  enhanceApp({ app, router }) {
+    // The independent landing page owns its HTML, CSS and native animation
+    // lifecycle. A client-side Markdown route must not mount the fallback
+    // homepage in place of that document.
+    if (typeof window !== 'undefined') {
+      router.onBeforeRouteChange = to => {
+        const target = new URL(to, window.location.href)
+        const home = new URL(withBase('/'), window.location.href)
+        if (target.origin === home.origin &&
+            (target.pathname === home.pathname || target.pathname === home.pathname + 'index.html')) {
+          if (window.location.href === target.href) window.location.reload()
+          else window.location.assign(target.href)
+          return false
+        }
+      }
+    }
     app.component('HomeLanding', HomeLanding)
     app.component('DownloadCards', DownloadCards)
     app.component('IosSupport', IosSupport)
