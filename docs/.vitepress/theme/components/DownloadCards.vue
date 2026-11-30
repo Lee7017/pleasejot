@@ -6,7 +6,7 @@ import { releasePlatforms, releasesPageUrl } from '../data/releases'
 import IosSupport from './IosSupport.vue'
 
 
-const downloadPlatforms = releasePlatforms
+const downloadPlatforms = releasePlatforms.filter(item => item.name !== 'iOS / iPadOS')
 const navigation = [
   { label: '首页', href: '/' },
   { label: '下载', href: '/download/' },
@@ -124,18 +124,6 @@ onBeforeUnmount(() => {
                 <path d="M88 171h244l28 13v3c0 3-8 5-17 5H77c-9 0-17-2-17-5v-3z" :fill="'url(#dl-metal-' + item.icon + ')'" />
                 <path d="M60 184h300M184 171h52l-4 4h-44z" stroke="var(--dl-metal-dark)" stroke-width="1.3" />
               </g>
-              <g v-else>
-                <ellipse cx="211" cy="194" rx="126" ry="8" fill="var(--dl-device-shadow)" />
-                <rect x="87" y="22" width="240" height="165" rx="13" fill="#303030" />
-                <rect x="93" y="28" width="228" height="153" rx="8" :fill="'url(#dl-screen-' + item.icon + ')'" />
-                <circle cx="207" cy="25" r="1.4" fill="#8a8a8a" />
-                <image :href="withBase('/logo.svg')" x="166" y="83" width="44" height="44" />
-                <rect x="263" y="54" width="72" height="142" rx="13" fill="#414141" />
-                <rect x="267" y="58" width="64" height="134" rx="9" :fill="'url(#dl-screen-' + item.icon + ')'" />
-                <rect x="289" y="62" width="20" height="5" rx="2.5" fill="#303030" />
-                <image :href="withBase('/logo.svg')" x="285" y="111" width="28" height="28" />
-                <rect x="289" y="186" width="20" height="2" rx="1" fill="#777" />
-              </g>
             </svg>
           </div>
           <div class="dl-platform-copy">
@@ -147,16 +135,12 @@ onBeforeUnmount(() => {
             <p v-else>尚未开放下载</p>
             <div class="dl-platform-action">
               <a v-if="item.status === '已发布' && item.url" class="dl-button download-action" :href="item.url" :aria-label="'下载 ' + item.name" target="_blank" rel="noopener noreferrer"><Download :size="16" :stroke-width="1.8" /> 下载 {{ item.name === 'Windows' ? 'EXE' : item.name === 'Android' ? 'APK' : item.name }}</a>
-              <a v-else-if="item.name === 'iOS / iPadOS'" class="dl-button dl-secondary" href="#ios-support">开发者支持计划 <ArrowUpRight :size="14" /></a>
               <span v-else class="dl-button dl-unavailable" aria-disabled="true">暂未发布</span>
             </div>
           </div>
         </article>
+        <IosSupport data-platform="iOS / iPadOS" />
       </div>
-
-      <section class="dl-support dl-reveal" aria-label="iOS 开发者支持计划">
-        <IosSupport />
-      </section>
       <div class="dl-bottom dl-reveal">
         <a :href="releasesPageUrl" target="_blank" rel="noopener noreferrer">历史版本 <ArrowUpRight :size="14" /></a>
         <a :href="withBase('/guide/install.html')">安装教程 <ArrowUpRight :size="14" /></a>
@@ -299,7 +283,7 @@ html:has(.pj-download-page) .VPFooter .copyright { text-align:left; font-size:12
 .pj-download-page .dl-intro { text-align:center; margin:0 0 44px; }
 .pj-download-page .dl-intro h1 { margin:0; font-size:40px; line-height:1.3; font-weight:500; letter-spacing:-.035em; }
 .pj-download-page .download-grid.dl-list {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px;
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr; gap:20px;
   border:0; background:transparent; overflow:visible; align-items:stretch;
 }
 .pj-download-page .dl-platform {
@@ -317,26 +301,31 @@ html:has(.pj-download-page) .VPFooter .copyright { text-align:left; font-size:12
 .pj-download-page .dl-platform-copy p { margin:0; color:var(--dl-muted); font-size:14px; line-height:1.6; text-align:center; }
 .pj-download-page .dl-platform-action { display:flex; justify-content:center; width:100%; margin-top:auto; padding-top:22px; }
 .pj-download-page .dl-platform-action .dl-button { min-width:152px; min-height:42px; font-size:14px; }
-.pj-download-page .dl-secondary { background:transparent; color:var(--dl-text); border:1px solid var(--dl-border); }
-.pj-download-page .dl-secondary:hover { background:var(--dl-neutral); }
 .pj-download-page .dl-unavailable { background:transparent; border:1px solid var(--dl-border); color:var(--dl-muted); cursor:default; }
 .pj-download-page .dl-unavailable:hover,.pj-download-page .dl-unavailable:active { background:transparent; transform:none; }
-.pj-download-page .dl-support { margin:28px 0 0; border:1px solid var(--dl-border); border-radius:16px; }
-.pj-download-page .ios-support-card.download-card { margin:0; padding:24px 28px; border:0; background:transparent; }
+.pj-download-page .ios-support-card.download-card {
+  display:flex; flex-direction:column; justify-content:center; min-width:0;
+  margin:0; padding:28px; border:0; border-radius:16px; background:var(--dl-tile);
+  overflow:hidden; gap:0;
+}
+.pj-download-page .ios-support-card .ios-carousel { margin-top:20px; }
+.pj-download-page .ios-support-card .ios-card-intro { min-width:0; }
+.pj-download-page .ios-support-card .ios-card-heading { min-width:0; }
+.pj-download-page .ios-support-card .ios-sync-line { flex-wrap:wrap; white-space:normal; }
+
 .pj-download-page .ios-card-title > span { font-size:13px; }
-.pj-download-page .ios-card-title h2 { margin:0; font-size:18px; font-weight:500; line-height:1.5; letter-spacing:-.025em; }
+.pj-download-page .ios-card-title h2 { margin:0; font-size:20px; font-weight:500; line-height:1.5; letter-spacing:-.025em; }
 .pj-download-page .ios-card-icon { width:40px; height:40px; border-radius:8px; background:var(--dl-neutral); }
 .pj-download-page .ios-support-link { box-shadow:none; font-size:13px; font-weight:500; border-color:var(--dl-border); }
 .pj-download-page .ios-funding-row > span,.pj-download-page .ios-sync-line { font-size:13px; }
 .pj-download-page .ios-funding-row > strong { font-weight:600; }
-.pj-download-page .ios-danmaku-panel { border-radius:8px; border:1px solid var(--dl-border); background:var(--dl-surface); }
+.pj-download-page .ios-danmaku-panel { border-radius:8px; border:1px solid var(--dl-border); background:var(--dl-neutral); }
 .pj-download-page .ios-danmaku-empty { font-size:13px; }
 .pj-download-page .dl-bottom { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px 28px; padding-top:32px; }
 .pj-download-page .dl-bottom a { display:inline-flex; align-items:center; gap:5px; color:var(--dl-muted); font-size:14px; font-weight:400; }
 .pj-download-page .dl-bottom a:hover { color:var(--dl-text); text-decoration:underline; text-underline-offset:3px; }
 .pj-download-page .dl-reveal { animation:dlGlassReveal .7s cubic-bezier(.16,1,.3,1) both; }
 .pj-download-page .dl-list { animation-delay:.06s; }
-.pj-download-page .dl-support { animation-delay:.12s; }
 .pj-download-page .dl-bottom { animation-delay:.18s; }
 @keyframes dlGlassReveal {
   0% { filter:blur(4px); opacity:0; transform:translateY(16px) scale(.98); }
@@ -355,8 +344,7 @@ html:has(.pj-download-page) .VPFooter .copyright { text-align:left; font-size:12
   .pj-download-page .dl-platform-copy { padding:14px 16px 24px; }
   .pj-download-page .dl-platform-title h2 { font-size:23px; }
   .pj-download-page .dl-platform-action { padding-top:18px; }
-  .pj-download-page .dl-support { margin-top:24px; }
-  .pj-download-page .ios-support-card.download-card { padding:20px 16px; }
+    .pj-download-page .ios-support-card.download-card { padding:20px 16px; }
   .pj-download-page .ios-sync-line { font-size:11px; flex-wrap:wrap; white-space:normal; }
   .pj-download-page .ios-card-title h2 { font-size:15px; }
   .pj-download-page .ios-card-title > span { font-size:12px; }
