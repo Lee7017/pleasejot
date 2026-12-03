@@ -43,7 +43,7 @@
 .pj-note-sheet { border-radius:12px;background:white;box-shadow:0 8px 22px #0000000c;padding:15px 18px;color:#1c1c1c; }
 .pj-note-sheet header { display:flex;align-items:center;gap:7px;border-bottom:1px solid #ededed;padding-bottom:8px;font-size:12px;font-weight:500;white-space:nowrap; }
 .pj-note-sheet header small { margin-left:auto;color:#888;font-size:10px;font-weight:400; }
-.pj-sheet-dot {width:8px;height:8px;border-radius:3px;background:#7f9e91;}
+.pj-sheet-dot {width:8px;height:8px;border-radius:3px;background:#8e8e93;}
 .pj-note-sheet h3 {font-size:22px;font-weight:550;line-height:1.4;margin:14px 0 5px;}
 .pj-note-sheet p {font-size:12px;line-height:1.6;color:#777;}
 .pj-note-check {font-size:13px;display:flex;gap:8px;margin:10px 0;align-items:center;}
@@ -51,15 +51,15 @@
 .pj-note-rule {height:6px;background:#eee;border-radius:2px;width:85%;margin-top:10px;}
 .pj-note-rule.short {width:54%;}
 .pj-folder-line {padding:9px 2px;font-size:13px;display:flex;align-items:center;gap:10px;}
-.pj-folder-line b {color:#9f8656;font-size:16px;}
+.pj-folder-line b {color:#777;font-size:16px;}
 .pj-folder-line.inset {margin-left:24px;color:#777;background:#f5f5f5;border-radius:5px;padding-left:8px;}
 .pj-asset-line {display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:12px;}
 .pj-asset-line:last-child {border-bottom:0;}
 .pj-asset-line b {display:grid;place-items:center;width:34px;height:34px;border-radius:7px;font-size:17px;flex:none;}
 .pj-asset-line small {display:block;font-size:10px;color:#888;margin-top:2px;}
-.pj-device-flow {display:flex;align-items:center;justify-content:space-around;gap:12px;padding:22px 0 15px;color:#4e6478;}
+.pj-device-flow {display:flex;align-items:center;justify-content:space-around;gap:12px;padding:22px 0 15px;color:#555;}
 .pj-device-flow > div:not(.pj-flow-arrow){display:flex;flex-direction:column;align-items:center;justify-content:center;height:82px;gap:8px;font-size:12px;}
-.pj-flow-arrow {font-size:24px;color:#7d8991;}
+.pj-flow-arrow {font-size:24px;color:#858585;}
 .pj-flow-caption {text-align:center;}
 .pj-art-label {font-size:10px!important;text-align:right;color:#777;}
 .pj-stack-desktop .pj-stack-visual {padding:0;}
@@ -67,11 +67,11 @@
 @media (min-width:768px) and (max-width:1099px) { .pj-stack-mobile {display:block!important;} .pj-stack-desktop {display:none!important;} }
 @media(prefers-reduced-motion:reduce) { .pj-stack-mobile{display:block!important;} .pj-stack-desktop{display:none!important;} }
 /* SkillHub reference is light-only. This separate adaptation preserves the site's existing system-theme behavior. */
-:root.dark {color-scheme:dark;--background:#181818;--foreground:#f0f0f0;}
-.dark body,.dark .app-root {background:#181818;color:#f0f0f0;}
+:root.dark {color-scheme:dark;--background:#000;--foreground:#f0f0f0;}
+.dark body,.dark .app-root {background:#000;color:#f0f0f0;}
 .dark .nav-header {--nav-text:#f5f5f5;--nav-text-muted:rgba(255,255,255,.66);--nav-focus:rgba(255,255,255,.65);}
-.dark .nav-header-default{background:#181818b8;}
-.dark .nav-header-scrolled{background:#181818f0;border-bottom-color:#ffffff12;}
+.dark .nav-header-default{background:#000000b8;}
+.dark .nav-header-scrolled{background:#000000f0;border-bottom-color:#ffffff12;}
 .dark .pj-brand-word{color:#f4f4f4;}
 .dark #pj-mobile-nav{background:#222222fa;}
 .dark #pj-mobile-nav .nav-link:hover{background:#ffffff10;}
@@ -94,11 +94,29 @@
 .dark .pj-note-rule{background:#474747;}
 .dark .pj-dark-button{background:#ededed;color:#202020;}
 .dark .pj-dark-button:hover{background:#d5d5d5;}
-.dark .nav-open-source-trigger{color:#b0bbff;background:#30354f;}
-.dark .footer-glass{background:#181818;}
+.dark .nav-open-source-trigger{color:#f5f5f7;background:#2c2c2e;}
+.dark .footer-glass{background:#000;}
 .dark .pj-stack-desktop [class~="bg-black"]{background:#eee;}
 .dark .pj-stack-desktop [class~="bg-black/15"]{background:#555;}
 .dark .pj-doc-art h3,.dark .pj-note-sheet h3{color:#f0f0f0;}
 .dark .pj-doc-art p{color:#b7b7b7;}
 .dark .pj-note-sheet .pj-folder-line{color:#ddd;}
-.dark .pj-device-flow{color:#a7bacb;}
+.dark .pj-device-flow{color:#b3b3b3;}
+
+/* PleaseJot neutral interaction palette. Keep upstream source CSS and motion intact. */
+:root {
+ --primary:#1d1d1f; --primary-foreground:#fff; --accent:#e8e8ed; --accent-foreground:#1d1d1f; --ring:#1d1d1f;
+ --sidebar-primary:#1d1d1f; --sidebar-primary-foreground:#fff; --sidebar-accent:#e8e8ed; --sidebar-accent-foreground:#1d1d1f; --sidebar-ring:#1d1d1f;
+ --brand-yellow:#8e8e93; --brand-blue:#1d1d1f; --brand-blue-ink:#1d1d1f;
+}
+:root.dark {
+ --primary:#f5f5f7; --primary-foreground:#1d1d1f; --accent:#2c2c2e; --accent-foreground:#f5f5f7; --ring:#f5f5f7;
+ --sidebar-primary:#f5f5f7; --sidebar-primary-foreground:#1d1d1f; --sidebar-accent:#2c2c2e; --sidebar-accent-foreground:#f5f5f7; --sidebar-ring:#f5f5f7;
+ --brand-yellow:#98989d; --brand-blue:#f5f5f7; --brand-blue-ink:#f5f5f7;
+}
+.nav-open-source-trigger:hover,.nav-open-source-trigger[data-state=open]{color:var(--brand-blue-ink);background:var(--accent);}
+[class*="focus-visible:ring-[#0052D9]"]:focus-visible{--tw-ring-color:var(--ring);}
+[class*="focus-visible:outline-[#3957FF]"]:focus-visible{outline-color:var(--ring);}
+.dark .pj-art-attachments b{color:#d5d5d5!important;}
+.dark .pj-asset-line b{background:#494949!important;color:#f5f5f7!important;}
+.dark .pj-folder-line b{color:#b3b3b3;}

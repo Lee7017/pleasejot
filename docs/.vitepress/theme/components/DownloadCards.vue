@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
 html:has(.pj-download-page) .VPNav { display: none; }
 html:has(.pj-download-page) .VPContent { padding-top: 0 !important; }
 html:has(.pj-download-page) { --dl-background:#fff; }
-html.dark:has(.pj-download-page) { --dl-background:#181818; }
+html.dark:has(.pj-download-page) { --dl-background:#000; }
 html:has(.pj-download-page) body,
 html:has(.pj-download-page) .Layout { background:var(--dl-background); }
 html:has(.pj-download-page) .VPFooter { border-top:1px solid rgba(0,0,0,.08); background:var(--dl-background); }
@@ -169,12 +169,12 @@ html.dark:has(.pj-download-page) .VPFooter { border-top-color:rgba(255,255,255,.
 html:has(.pj-download-page) .VPFooter .container { max-width:1280px; margin:0 auto; text-align:left; }
 html:has(.pj-download-page) .VPFooter .copyright { text-align:left; font-size:12px; font-weight:400; }
 .pj-download-page {
-  --dl-text:#1c1c1e;
+  --dl-text:#1d1d1f;
   --dl-muted:rgba(0,0,0,.60);
   --dl-border:rgba(0,0,0,.08);
   --dl-surface:#f9f9f9;
   --dl-neutral:rgba(0,0,0,.04);
-  --dl-button:#202020;
+  --dl-button:#1d1d1f;
   --dl-button-text:#fff;
   --dl-button-hover:#383838;
   --dl-nav-text:rgba(0,0,0,.9);
@@ -196,18 +196,18 @@ html:has(.pj-download-page) .VPFooter .copyright { text-align:left; font-size:12
   font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
 }
 .dark .pj-download-page {
-  --dl-text:#f1f1f1;
+  --dl-text:#f5f5f7;
   --dl-muted:rgba(255,255,255,.66);
   --dl-border:rgba(255,255,255,.12);
-  --dl-surface:#242424;
+  --dl-surface:#1c1c1e;
   --dl-neutral:rgba(255,255,255,.06);
-  --dl-button:#ededed;
+  --dl-button:#f5f5f7;
   --dl-button-text:#202020;
   --dl-button-hover:#d5d5d5;
   --dl-nav-text:rgba(255,255,255,.95);
   --dl-nav-muted:rgba(255,255,255,.66);
-  --dl-glass:#181818b8;
-  --dl-glass-scroll:#181818f0;
+  --dl-glass:#000000b8;
+  --dl-glass-scroll:#000000f0;
   --dl-glass-border:#ffffff12;
 }
 .pj-download-page a { color:inherit; text-decoration:none; }
@@ -234,8 +234,8 @@ html:has(.pj-download-page) .VPFooter .copyright { text-align:left; font-size:12
 .pj-download-page [aria-current="page"] { color:var(--dl-nav-text); }
 .pj-download-page [aria-current="page"] { font-weight:600; }
 .pj-download-page .dl-nav-actions { display:flex; align-items:center; gap:8px; flex:none; }
-.pj-download-page .dl-github { display:none; align-items:center; gap:6px; height:36px; padding:0 12px 0 14px; border-radius:999px; background:rgba(57,87,255,.08); color:#1f2c8f; font-size:14px; font-weight:500; }
-.dark .pj-download-page .dl-github { color:#b0bbff; background:#30354f; }
+.pj-download-page .dl-github { display:none; align-items:center; gap:6px; height:36px; padding:0 12px 0 14px; border-radius:999px; background:rgba(0,0,0,.05); color:#1d1d1f; font-size:14px; font-weight:500; }
+.dark .pj-download-page .dl-github { color:#f5f5f7; background:#2c2c2e; }
 .pj-download-page .dl-mobile-nav { position:absolute; top:100%; left:0; right:0; max-height:calc(100dvh - 61px); overflow:auto; padding:10px 16px 18px; background:var(--dl-glass-scroll); border-bottom:1px solid var(--dl-border); }
 .pj-download-page .dl-mobile-nav a { display:flex; min-height:44px; justify-content:flex-start; border-radius:8px; padding:0 12px; }
 .pj-download-page .dl-mobile-nav a:hover { background:var(--dl-neutral); }

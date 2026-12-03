@@ -23,8 +23,8 @@ html:has(.pj-doc-header[data-pj-doc-kind="guide"]) {
   --vp-c-brand-3:#242424;
   --vp-c-brand-soft:#00000008;
   --vp-code-block-bg:#f6f6f6;
-  --vp-code-color:#af52de;
-  --vp-code-bg:#af52de14;
+  --vp-code-color:#1d1d1f;
+  --vp-code-bg:#0000000d;
   --guide-selected:#00000008;
   --guide-hover:#00000004;
   --guide-glass:#ffffffb8;
@@ -35,27 +35,27 @@ html:has(.pj-doc-header[data-pj-doc-kind="guide"]) {
   --guide-btn-hover:#383838;
 }
 html.dark:has(.pj-doc-header[data-pj-doc-kind="guide"]) {
-  --vp-c-bg:#181818;
-  --vp-c-bg-alt:#181818;
-  --vp-c-bg-soft:#242424;
+  --vp-c-bg:#000;
+  --vp-c-bg-alt:#000;
+  --vp-c-bg-soft:#1c1c1e;
   --vp-c-text-1:#f1f1f1;
   --vp-c-text-2:#b3b3b3;
   --vp-c-text-3:#909090;
   --vp-c-divider:#ffffff1c;
   --vp-c-gutter:#ffffff14;
-  --vp-sidebar-bg-color:#181818;
-  --vp-local-nav-bg-color:#181818ed;
+  --vp-sidebar-bg-color:#000;
+  --vp-local-nav-bg-color:#000000ed;
   --vp-c-brand-1:#eee;
   --vp-c-brand-2:#ddd;
   --vp-c-brand-3:#eee;
   --vp-c-brand-soft:#ffffff0d;
   --vp-code-block-bg:#242424;
-  --vp-code-color:#d29be7;
-  --vp-code-bg:#af52de1c;
+  --vp-code-color:#f5f5f7;
+  --vp-code-bg:#ffffff14;
   --guide-selected:#ffffff0d;
   --guide-hover:#ffffff08;
-  --guide-glass:#181818b8;
-  --guide-glass-scrolled:#181818f0;
+  --guide-glass:#000000b8;
+  --guide-glass-scrolled:#000000f0;
   --guide-glass-border:#ffffff12;
   --guide-btn:#ededed;
   --guide-btn-text:#202020;
@@ -86,8 +86,8 @@ html:has(.pj-doc-header[data-pj-doc-kind="guide"]) .VPNavBarMenuLink:is(.active,
 html:has(.pj-doc-header[data-pj-doc-kind="guide"]) .VPNavBarMenuLink.active {font-weight:600;}
 .pj-guide-nav-actions {display:flex;align-items:center;gap:12px;margin-left:12px;pointer-events:auto;}
 .pj-guide-nav-actions a {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;}
-.pj-guide-nav-actions .pj-guide-github {background:#3957ff14;color:#1f2c8f;}
-.dark .pj-guide-nav-actions .pj-guide-github {background:#30354f;color:#b0bbff;}
+.pj-guide-nav-actions .pj-guide-github {background:#0000000d;color:#1d1d1f;}
+.dark .pj-guide-nav-actions .pj-guide-github {background:#2c2c2e;color:#f5f5f7;}
 .pj-guide-nav-actions .pj-guide-invite {background:var(--guide-btn);color:var(--guide-btn-text);transition:background-color .2s ease;}
 .pj-guide-nav-actions .pj-guide-invite:hover {background:var(--guide-btn-hover);}
 @media(min-width:1280px) {

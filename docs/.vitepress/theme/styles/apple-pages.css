@@ -4,21 +4,21 @@
  */
 html:has(.page-design, .pj-doc-header:not([data-pj-doc-kind="guide"])) {
   --vp-c-bg:#fff; --vp-c-bg-alt:#f9f9f9; --vp-c-bg-soft:#f5f5f7;
-  --vp-c-text-1:#1c1c1e; --vp-c-text-2:#66666b; --vp-c-text-3:#76767b;
+  --vp-c-text-1:#1d1d1f; --vp-c-text-2:#66666b; --vp-c-text-3:#76767b;
   --vp-c-divider:#3c3c4321; --vp-c-gutter:#3c3c4312;
-  --vp-c-brand-1:#0066cc; --vp-c-brand-2:#005bb8; --vp-c-brand-3:#005bb8;
+  --vp-c-brand-1:#1d1d1f; --vp-c-brand-2:#444; --vp-c-brand-3:#444;
   --vp-sidebar-bg-color:var(--vp-c-bg); --vp-local-nav-bg-color:var(--vp-c-bg);
-  --pj-glass:#ffffffa6; --pj-highlight:#ffffffe6; --pj-btn:#202020; --pj-btn-text:#fff;
+  --pj-glass:#ffffffa6; --pj-highlight:#ffffffe6; --pj-btn:#1d1d1f; --pj-btn-text:#fff;
   --xs-frost-strong:#ffffffd9; --xs-glow:#ffffffe6;
   --xs-shadow:0 8px 32px #00000014,0 1px 2px #0000000a;
 }
 html.dark:has(.page-design, .pj-doc-header:not([data-pj-doc-kind="guide"])) {
-  --vp-c-bg:#181818; --vp-c-bg-alt:#202020; --vp-c-bg-soft:#242424;
-  --vp-c-text-1:#f1f1f1; --vp-c-text-2:#b3b3b3; --vp-c-text-3:#a0a0a0;
+  --vp-c-bg:#000; --vp-c-bg-alt:#1c1c1e; --vp-c-bg-soft:#1c1c1e;
+  --vp-c-text-1:#f5f5f7; --vp-c-text-2:#b3b3b3; --vp-c-text-3:#a0a0a0;
   --vp-c-divider:#ffffff21; --vp-c-gutter:#ffffff14;
-  --vp-c-brand-1:#82baff; --vp-c-brand-2:#a0ccff; --vp-c-brand-3:#82baff;
-  --pj-glass:#181818b8; --pj-highlight:#ffffff0d; --pj-btn:#ededed; --pj-btn-text:#202020;
-  --xs-frost-strong:#242424d9; --xs-glow:#ffffff0d;
+  --vp-c-brand-1:#f5f5f7; --vp-c-brand-2:#d5d5d5; --vp-c-brand-3:#f5f5f7;
+  --pj-glass:#000000b8; --pj-highlight:#ffffff0d; --pj-btn:#f5f5f7; --pj-btn-text:#202020;
+  --xs-frost-strong:#1c1c1ed9; --xs-glow:#ffffff0d;
   --xs-shadow:0 8px 32px #00000030,0 1px 2px #00000018;
 }
 html:has(.page-design, .pj-doc-header:not([data-pj-doc-kind="guide"])) .Layout {
@@ -125,3 +125,6 @@ html:has(.page-design, .pj-doc-header:not([data-pj-doc-kind="guide"])) .VPFooter
 @media(prefers-reduced-motion:reduce) {
   .page-design .xs-button,.vp-doc .pj-doc-link-card,.vp-doc .pj-release-latest {transition:none;}
 }
+
+/* Underline prose links: neutral colors alone cannot identify links. */
+.page-design p a:not(.xs-button), .vp-doc a:not(.header-anchor) {text-underline-offset:3px;}
