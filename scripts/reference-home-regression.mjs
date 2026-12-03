@@ -42,7 +42,7 @@ try {
       await page.waitForTimeout(2200)
       const initial=await navState(page)
       assert(initial.blur==='blur(18px) saturate(1.5)'&&Math.abs(initial.height-61)<=1,'original glass geometry missing '+JSON.stringify(initial))
-      assert(initial.background===(v.scheme==='dark'?'rgba(24, 24, 24, 0.72)':'rgba(255, 255, 255, 0.72)')&&initial.border==='rgba(0, 0, 0, 0)','initial glass state mismatch '+JSON.stringify(initial))
+      assert(initial.background===(v.scheme==='dark'?'rgba(0, 0, 0, 0.72)':'rgba(255, 255, 255, 0.72)')&&initial.border==='rgba(0, 0, 0, 0)','initial glass state mismatch '+JSON.stringify(initial))
       const state=await page.evaluate(()=>{
         const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}}
         return {title:document.querySelector('h1').getAttribute('aria-label'),cards:[...document.querySelectorAll('[data-carousel-card="original"]')].map(rect),svg:document.querySelectorAll('svg animate').length,eye:document.querySelector('.animate-eye-left-white')?.getBoundingClientRect().width,overflow:Math.max(0,document.documentElement.scrollWidth-innerWidth),links:[...document.querySelectorAll('.nav-primary a')].map(e=>e.getAttribute('href'))}
@@ -64,7 +64,7 @@ try {
       await page.waitForTimeout(400)
       const scrolled=await navState(page)
       assert(scrolled.className.includes('nav-header-scrolled')&&scrolled.blur===initial.blur,'scrolled glass state missing')
-      assert(scrolled.background===(v.scheme==='dark'?'rgba(24, 24, 24, 0.94)':'rgba(255, 255, 255, 0.94)')&&scrolled.border===(v.scheme==='dark'?'rgba(255, 255, 255, 0.07)':'rgba(0, 0, 0, 0.07)'),'scrolled glass mismatch '+JSON.stringify(scrolled))
+      assert(scrolled.background===(v.scheme==='dark'?'rgba(0, 0, 0, 0.94)':'rgba(255, 255, 255, 0.94)')&&scrolled.border===(v.scheme==='dark'?'rgba(255, 255, 255, 0.07)':'rgba(0, 0, 0, 0.07)'),'scrolled glass mismatch '+JSON.stringify(scrolled))
       if(v.width===1440) {
         await screenshot(page,v.width+'-'+v.scheme+'-glass')
         const cards=page.locator('[data-carousel-card="original"]')
